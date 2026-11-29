@@ -11,6 +11,25 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-11-29: Inflation source is the Destatis consumer price index for Germany
+**Canvas block:** 6, 7
+**Decision:** Use the Destatis consumer price index for Germany (table 61111-0002, overall index, 2020 = 100), downloaded through the open Bundesbank API, as the inflation source. Quarterly inflation = year-over-year change of the quarterly average index. A quarter counts as known from the 1st of the second month after it ends (`available_from`).
+**Reason:** Official German statistics, as asked by the team. The Destatis GENESIS interface now requires a registered login (guest access refused); the Bundesbank republishes the same series without login.
+**Alternatives considered:** Statistikamt Nord (Schleswig-Holstein index; closer to Kiel, not yet tried); Destatis GENESIS with a personal account (credentials must not be stored in the repository).
+**Decided by:** Group 12 (resolves the open source question of Syed's feature)
+
+## 2026-11-29: One feature per team member
+**Canvas block:** 6, 7
+**Decision:** Each team member builds one feature:
+- **Prashant:** rain × season (winter Dec–Feb, spring Mar–May, summer Jun–Aug, autumn Sep–Nov). Observed rain only in the upper-limit experiment; main model only typical rain share per calendar week (training years).
+- **Thomas:** weekday pattern × product type (everyday = groups 1–3, weekend = groups 4–5), compared per calendar week.
+- **Annika:** relationship between bread (1) and rolls (2) turnover; analysis on training years, as a feature only from sales up to month M−1.
+- **Syed:** quarterly inflation (consumer price index), lagged to the latest quarter published before the planning day.
+**Reason:** Feature ideas of the team members; each checked against the known-in-advance boundary (block 6) with the leakage rules.
+**Leakage notes:** same-day rolls turnover as input for bread, observed rain in the main model, and an inflation value not yet published on the planning day are not allowed.
+**Open:** ~~source for inflation~~ and ~~meaning of "compared for each week individually"~~ (both resolved 2026-11-29: Thomas analyses the pattern within each week plus public-holiday effects, see CANVAS block 2, H5). Source for school holidays: team.
+**Decided by:** Prashant (rain × season), Thomas (weekday × product type), Annika (bread vs rolls), Syed (inflation)
+
 ## 2026-11-22: Gaps in cloud cover and days without weather are left empty
 **Canvas block:** 7
 **Decision:** The 10 missing `Bewoelkung` values (2017-10-30 – 11-08) and the 3 sales dates without any weather (2016-12-11, 2017-10-04, 2017-10-05; 16 sales rows) stay empty (NA); no interpolation.

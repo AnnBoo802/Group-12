@@ -4,12 +4,13 @@ This file tells coding agents (Claude Code, Codex, Cursor, …) what this projec
 
 ## Team
 
-Group 12: Syed Aqib Ali Zaidi (aqibzaidi35), Prashant Kalathoki (kalathokiprashant30-dotcom), Annika Boock (AnnBoo802). Responsibilities: [to be decided, e.g. data preparation, baseline model, neural network, presentation].
+Group 12: Syed Aqib Ali Zaidi (aqibzaidi35), Prashant Kalathoki (kalathokiprashant30-dotcom), Annika Boock (AnnBoo802), Thomas (ThomasWy9). Responsibilities: [to be decided, e.g. data preparation, baseline model, neural network, presentation].
 
 ## Data
 
 - Sales, weather and Kiel Week data: see the [dataset documentation](https://github.com/opencampus-sh/intro-to-data-science-and-ml/blob/main/data/bakery/README.md). Load the files from `https://raw.githubusercontent.com/opencampus-sh/intro-to-data-science-and-ml/main/data/bakery/`.
-- Additional data sources: [list them with link and the variables created from them]
+- Additional data sources:
+  - **Consumer price index Germany** (Destatis, GENESIS table 61111-0002), via the open Bundesbank time-series API, series [`BBDP1.M.DE.N.VPI.C.A00000.I20.A`](https://api.statistiken.bundesbank.de/rest/data/BBDP1/M.DE.N.VPI.C.A00000.I20.A?startPeriod=2012-01&endPeriod=2019-12&lang=en) (overall index, unadjusted, 2020 = 100), 2012-01 – 2019-12. License: Datenlizenz Deutschland – Namensnennung 2.0. Built by `0_DataPreparation/inflation_destatis.ipynb` into `data/external/cpi_germany_monthly.csv` (`month`, `cpi_2020_100`) and `data/external/inflation_germany_quarterly.csv` (`quarter`, `cpi_2020_100`, `inflation_yoy_pct`, `available_from`).
 
 ## Conventions
 
