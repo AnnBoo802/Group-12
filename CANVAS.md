@@ -48,6 +48,7 @@
 
 ### 4. Success 👤
 <!-- Metric(s), the baseline to beat, what is good enough to act on. Which errors are worse than others? -->
+**Analysis plan:** [issues/plan-bakery-forecast.md](issues/plan-bakery-forecast.md) (2026-11-29; to be copied into a GitHub issue labelled `analysis-plan`): hypotheses 1–7 with decision rules on the validation year.
 - **Metrics:** MAPE per product group (main, course requirement) and MAE in turnover alongside (shows what an error means in money terms).
 - **Error direction:** too low (sold out) and too high (leftovers) are weighted equally, because their costs are unknown. Limit: the manager may need a safety margin on top.
 - **Good enough:** lower MAPE than the seasonal baseline in each of product groups 1–5 on validation data. Seasonal bread (6) is reported separately (only 5 seasons).
@@ -70,6 +71,7 @@ See the [data fact sheet](docs/data-fact-sheet.md) for source coverage, missing 
 
 ### 6. Known in advance 👤
 <!-- What information is available at the moment the result is needed? Everything else is leakage. -->
+**Analysis plan:** [issues/plan-bakery-forecast.md](issues/plan-bakery-forecast.md) (2026-11-29; to be copied into a GitHub issue labelled `analysis-plan`): leakage boundary and the seven hypotheses with decision rules.
 **Moment:** the 1st of month M; the forecast covers all opening days of month M+1.
 - **Known:** calendar (date, weekday, month, year); public holidays and school holidays (published years ahead; external source, not yet chosen); Kiel Week dates; seasonal-bread season; closed days.
 - **Known up to the planning day only:** sales. For a day in month M+1, sales-based features may use data **up to the last day of month M−1** at most, never later (e.g. no "same weekday last week").
@@ -86,6 +88,7 @@ See the [data fact sheet](docs/data-fact-sheet.md) for source coverage, missing 
 
 ### 7. Data decisions 👤
 <!-- Joins, missing values, encodings, exclusions, each with a reason. Link the entries in DECISIONS.md. -->
+**Analysis plan:** [issues/plan-bakery-forecast.md](issues/plan-bakery-forecast.md) (2026-11-29; to be copied into a GitHub issue labelled `analysis-plan`): all data kept; missing values analysed by the team by hand.
 - **Split (time-based, see DECISIONS.md):** training 2013-07-01 – 2017-07-31; validation 2017-08-01 – 2018-07-31; test = Kaggle year 2018-08-01 – 2019-07-31, used once at the end. Learned transformations are fitted on training data only.
 - **Join (see DECISIONS.md):** left join of weather and Kiel Week onto sales on `Datum`; every sales row stays (9,334); missing `KielerWoche` → 0.
 - **Missing confectionery rows (53 days):** not filled; not trained on, not forecast, not in MAPE.
@@ -104,6 +107,7 @@ See the [data fact sheet](docs/data-fact-sheet.md) for source coverage, missing 
 
 ### 8. Checks 🤖
 <!-- Checkpoints and the invariants that must hold at each (row counts, keys, date ranges, IDs, baseline). Link checks/. -->
+**Analysis plan:** [issues/plan-bakery-forecast.md](issues/plan-bakery-forecast.md) (2026-11-29; to be copied into a GitHub issue labelled `analysis-plan`): checkpoints 1–6 confirmed by the team; the Kaggle template check is out of scope for now.
 Run with `uv run python -m pytest checks`. ✅ marks checks implemented in [checks/](checks/).
 
 1. ✅ Raw sales: 9,334 rows; (`Datum`, `Warengruppe`) unique; `id` = YYMMDD + group; product groups 1–6; dates 2013-07-01 – 2018-07-31.
