@@ -53,6 +53,7 @@
 - **Good enough:** lower MAPE than the seasonal baseline in each of product groups 1–5 on validation data. Seasonal bread (6) is reported separately (only 5 seasons).
 - **Segments to check:** product group, weekday, holidays, Kiel Week (only 5 occurrences: report with that limit).
 - **Baseline to beat:** seasonal baseline = average turnover per product group × weekday × month, computed on the training years only. Second reference: linear regression (course requirement).
+- **Plan:** [Monthly bakery sales forecast plan](issues/plan-monthly-bakery-sales-forecast.md)
 
 ---
 
@@ -71,6 +72,7 @@ See the [data fact sheet](docs/data-fact-sheet.md) for source coverage, missing 
 ### 6. Known in advance 👤
 <!-- What information is available at the moment the result is needed? Everything else is leakage. -->
 **Moment:** the 1st of month M; the forecast covers all opening days of month M+1.
+- **Plan:** [Monthly bakery sales forecast plan](issues/plan-monthly-bakery-sales-forecast.md)
 - **Known:** calendar (date, weekday, month, year); public holidays and school holidays (published years ahead; external source, not yet chosen); Kiel Week dates; seasonal-bread season; closed days.
 - **Known up to the planning day only:** sales. For a day in month M+1, sales-based features may use data **up to the last day of month M−1** at most, never later (e.g. no "same weekday last week").
 - **Not known:** actual weather. The main result uses no weather or typical weather (e.g. average temperature of the calendar week). Observed weather only in a separate experiment, reported as an upper limit ("if the weather were known exactly").
@@ -87,6 +89,7 @@ See the [data fact sheet](docs/data-fact-sheet.md) for source coverage, missing 
 ### 7. Data decisions 👤
 <!-- Joins, missing values, encodings, exclusions, each with a reason. Link the entries in DECISIONS.md. -->
 - **Split (time-based, see DECISIONS.md):** training 2013-07-01 – 2017-07-31; validation 2017-08-01 – 2018-07-31; test = Kaggle year 2018-08-01 – 2019-07-31, used once at the end. Learned transformations are fitted on training data only.
+- **Plan:** [Monthly bakery sales forecast plan](issues/plan-monthly-bakery-sales-forecast.md)
 - **Join (see DECISIONS.md):** left join of weather and Kiel Week onto sales on `Datum`; every sales row stays (9,334); missing `KielerWoche` → 0.
 - **Missing confectionery rows (53 days):** not filled; not trained on, not forecast, not in MAPE.
 - **Seasonal bread:** season known in advance; forecast only days with a row / Kaggle test id.
@@ -105,6 +108,7 @@ See the [data fact sheet](docs/data-fact-sheet.md) for source coverage, missing 
 ### 8. Checks 🤖
 <!-- Checkpoints and the invariants that must hold at each (row counts, keys, date ranges, IDs, baseline). Link checks/. -->
 Run with `uv run python -m pytest checks`. ✅ marks checks implemented in [checks/](checks/).
+- **Plan:** [Monthly bakery sales forecast plan](issues/plan-monthly-bakery-sales-forecast.md)
 
 1. ✅ Raw sales: 9,334 rows; (`Datum`, `Warengruppe`) unique; `id` = YYMMDD + group; product groups 1–6; dates 2013-07-01 – 2018-07-31.
 2. ✅ No missing or ≤ 0 `Umsatz`.
