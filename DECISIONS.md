@@ -11,6 +11,15 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-11-30: Product group assignments
+
+| Team member | Product group assignment |
+|---|---|
+| Prashant Kalathoki | Group 6 (Seasonal bread), confirmed |
+| Annika | Pending confirmation |
+| Syed | Pending confirmation |
+| Thomas | Pending confirmation |
+
 ## 2026-11-29: Inflation source is the Destatis consumer price index for Germany
 **Canvas block:** 6, 7
 **Decision:** Use the Destatis consumer price index for Germany (table 61111-0002, overall index, 2020 = 100), downloaded through the open Bundesbank API, as the inflation source. Quarterly inflation = year-over-year change of the quarterly average index. A quarter counts as known from the 1st of the second month after it ends (`available_from`).
