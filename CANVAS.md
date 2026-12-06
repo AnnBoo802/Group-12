@@ -151,7 +151,10 @@ Cards from the analysis plan (2026-12-06, approved by Annika for the team); one 
 
 The decision-rule thresholds in cards 2–9 come from the analysis plan, where they are marked as an agent proposal. *The team confirms them before card 2 is evaluated on the validation year.*
 
-**Review lab (week 5):** [2_BaselineModel/review_lab_first_forecast.ipynb](2_BaselineModel/review_lab_first_forecast.ipynb), Annika's solo review with one check per problem. 8 of 9 checks fail on the course notebook. After fixing it, the model is still worse than the seasonal baseline in every group (33.0 % vs 22.0 %).
+**Review lab (week 5):** [2_BaselineModel/review_lab_first_forecast.ipynb](2_BaselineModel/review_lab_first_forecast.ipynb).
+- Annika's review found 7 problems, with one check each. After fixing them, the model is still worse than the seasonal baseline in every group (33.0 % vs 22.0 %).
+- The agent review (`/review-results` in a separate session, without the project files) found the same 7 plus 5 more: negative forecasts, a weak holiday flag, Kiel Week unused, fragile MAPE, no uncertainty. Its baseline lacked the month, so it judged the model too kindly. Comparison and checks 8–9 are in Part D.
+- Both reviews conclude: redo.
 
 ### 10. Findings 🤖
 <!-- What we learned, how sure we are, and what the data cannot tell. -->
