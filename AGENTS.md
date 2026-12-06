@@ -18,6 +18,7 @@ Group 12: Syed Aqib Ali Zaidi (aqibzaidi35), Prashant Kalathoki (kalathokiprasha
 - Work in Jupyter notebooks in the folder of the respective project step (`0_DataPreparation`, `1_DatasetCharacteristics`, `2_BaselineModel`, `3_Model`). Notebooks must run from top to bottom without errors.
 - Every notebook starts with a short markdown cell explaining its purpose; important steps are explained in plain language.
 - Weekdays are ordered Monday to Sunday, never alphabetically.
+- Shared pipeline code (split dates, M−1 rule, seasonal baseline, metrics) lives in `bakery/`; notebooks import it with `sys.path.insert(0, "..")`, and `checks/` tests it. Change split dates or the baseline only there.
 - [Further team conventions, e.g. naming of files and variables]
 
 ## How the agent should work

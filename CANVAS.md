@@ -119,11 +119,13 @@ Run with `uv run python -m pytest checks`. ✅ marks checks implemented in [chec
 3. ✅ Every join keeps exactly 9,334 rows.
 4. ✅ `KielerWoche` only 0/1 after the join; 45 Kiel Week dates in the sales period.
 5. ✅ Group 6 rows only in Oct–Jan.
-6. The 38 closed days have no rows (✅) and are never forecast (to add once forecasts exist).
-7. Split: training max 2017-07-31; validation 2017-08-01 – 2018-07-31; no overlap.
-8. Sales-based features for a day in month M+1 use data up to the last day of month M−1 only.
-9. Seasonal baseline, typical weather and every fitted transformation use training dates only.
-10. Weekday order in outputs is Monday–Sunday.
+6. ✅ The 38 closed days have no rows, and none of them is forecast (validation predictions, `test_baseline.py`).
+7. ✅ Split: training max 2017-07-31; validation 2017-08-01 – 2018-07-31; no overlap; 7,493 + 1,841 rows (`test_split_and_planning.py`).
+8. ✅ (rule) Sales-based features for a day in month M+1 use data up to the last day of month M−1 only. The rule, hand-counted cases and the guard `bakery.planning.assert_known_on_planning_day` are tested. Apply the guard to every sales feature when it is added (cards 8, 9).
+9. ✅ (baseline) The seasonal baseline uses training dates only: it refuses validation rows and does not change when validation sales change (`test_baseline.py`). Typical weather and other fitted steps follow with their cards.
+10. ✅ Weekday order in outputs is Monday–Sunday (`bakery.metrics.by_weekday`, `test_baseline.py`).
+
+Shared code for notebooks and checks: [bakery/](bakery/) (split dates, M−1 rule, seasonal baseline, metrics).
 
 ---
 
@@ -131,6 +133,25 @@ Run with `uv run python -m pytest checks`. ✅ marks checks implemented in [chec
 
 ### 9. Experiments 🤖
 <!-- Experiment cards and their status; best result so far vs. baseline. Link experiments/LOG.md. -->
+Cards from the analysis plan (2026-12-06, approved by Annika for the team); one file per card in [issues/](issues/). Log: [experiments/LOG.md](experiments/LOG.md).
+
+| Card | Change | Blocked by | Status |
+|---|---|---|---|
+| [1 Seasonal baseline, end to end](issues/01-seasonal-baseline-end-to-end.md) | reference | none | ✅ done 2026-12-06 |
+| [2 Calendar regression (H1)](issues/02-calendar-regression.md) | model | 1 | open |
+| [3 Holiday flags (H2)](issues/03-holiday-flags.md) | ± holiday flags | 2 | open |
+| [4 Kiel Week (H3)](issues/04-kiel-week.md) | ± Kiel Week | 2 | open |
+| [5 Typical weather (H4)](issues/05-typical-weather.md) | + typical weather | 2 | open |
+| [6 Observed rain × season (H5), upper limit only](issues/06-observed-rain-upper-limit.md) | + observed weather | 2 | open |
+| [7 Published inflation (H6)](issues/07-published-inflation.md) | + inflation | 2 | open |
+| [8 Rolls of M−1 for bread (H7)](issues/08-rolls-for-bread.md) | + rolls feature | 2 | open |
+| [9 Year-ago value (optional)](issues/09-year-ago-level.md) | + lag 364 / last year's month | 2 | open |
+
+**Best so far = the bar to beat:** seasonal baseline ([2_BaselineModel/seasonal_baseline.ipynb](2_BaselineModel/seasonal_baseline.ipynb)), validation MAPE bread 19.9 %, rolls 18.9 %, croissants 21.0 %, confectionery 25.7 %, cakes 19.7 % (groups 1–5 together 21.0 %); seasonal bread 54.3 % (reported separately). Bias: rolls +10.6 %, cakes +7.9 % too high (each in 11 of 12 months); bread −3.8 %.
+
+The decision-rule thresholds in cards 2–9 come from the analysis plan, where they are marked as an agent proposal. *The team confirms them before card 2 is evaluated on the validation year.*
+
+**Review lab (week 5):** [2_BaselineModel/review_lab_first_forecast.ipynb](2_BaselineModel/review_lab_first_forecast.ipynb), Annika's solo review with one check per problem. 8 of 9 checks fail on the course notebook. After fixing it, the model is still worse than the seasonal baseline in every group (33.0 % vs 22.0 %).
 
 ### 10. Findings 🤖
 <!-- What we learned, how sure we are, and what the data cannot tell. -->
@@ -147,6 +168,11 @@ Run with `uv run python -m pytest checks`. ✅ marks checks implemented in [chec
 - **Source for holidays and school holidays (Schleswig-Holstein):** *team picks a source; agent adds it to AGENTS.md and the README.*
 - **Safety margin** for sold-out vs. leftovers: possible extension; needs cost information from the manager. *Team.*
 - **Validation year has one Kiel Week and one seasonal-bread season:** results for these are single cases. *Report as limit.*
+- **Does the seasonal baseline carry an old level?** It averages all four training years, and the level fell in 2015/16. Card 1 measured the bias on the validation year: rolls +10.6 % and cakes +7.9 % too high (each in 11 of 12 months), bread −3.8 %. The options are:
+  - keep the baseline as defined in block 4, and see whether card 2's year trend corrects the bias;
+  - add a second reference built on the most recent training year;
+  - change the baseline definition.
+  *Team decides (block 4) before card 2 is judged.* Sources: [annika-time-series.ipynb](1_DatasetCharacteristics/annika-time-series.ipynb) chapter 8, [seasonal_baseline.ipynb](2_BaselineModel/seasonal_baseline.ipynb).
 
 ## Decision log
 See `DECISIONS.md`.
