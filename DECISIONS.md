@@ -11,12 +11,27 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-06: Annika's time-series notebook (bread + rolls) accepted after review
+**Canvas block:** 2, 6, 8 (descriptive; no model result)
+**Decision:** Accept `1_DatasetCharacteristics/annika-time-series.ipynb` (product groups 1 bread and 2 rolls, training years only): trend, seasonality, autocorrelation, differencing, lag variables under the M−1 rule, and what this means for trusting a forecast.
+**Review:** `/review-results`, two rounds, each with a separate validity and question reviewer.
+- Round 1: 4 blocking findings, all wording, no numeric errors (trend misdescribed for rolls, unsupported test-year claim, week-5 question and H4 link missing).
+- Round 2: 2 blocking findings. (1) The H4 paragraph claimed a raw-value relation the notebook never computed; the data shows the opposite: bread vs rolls correlate 0.24 day by day, 0.72 on weekly averages and 0.43 after weekday × month. (2) The bread lag-364 residual (0.05) was called "inside chance", but in-sample demeaning shifts the chance level below 0. A simulated chance range (−0.12 to −0.00) shows 0.05 is above chance.
+- Both rounds recomputed every key number independently from the raw data: all reproduce, the 29–62-day lag rule is correct, and no validation or test data is used.
+**Results relevant for the team:**
+- Both groups fell once in 2015/16 (−11 % / −12 %). Bread has been level since; rolls kept falling more slowly.
+- On Sundays, bread drops to 60 % of its average day while rolls rise to 134 %.
+- Lag 7 is the strongest lag but is leakage. Lag 364 is the best lag allowed on every day, mainly for rolls.
+- Open question for block 4: the seasonal baseline averaged over all training years is 11 % above the 2016/17 level for rolls (4 % for bread). Check its bias on the validation year.
+**Alternatives considered:** a third full review round (not needed: round-2 fixes verified against the printed outputs).
+**Decided by:** Annika
+
 ## 2026-11-30: Product group assignments
 
 | Team member | Product group assignment |
 |---|---|
 | Prashant Kalathoki | Group 6 (Seasonal bread), confirmed |
-| Annika | Pending confirmation |
+| Annika | Groups 1 (Bread) + 2 (Rolls), confirmed 2026-12-06 |
 | Syed | Pending confirmation |
 | Thomas | Pending confirmation |
 
