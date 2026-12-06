@@ -13,3 +13,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
+
+# Kaggle competition files (test file etc.): keep out of the public repository
+data/kaggle/
