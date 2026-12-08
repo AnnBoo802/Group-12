@@ -9,7 +9,9 @@ Flags for an open public holiday, the day before and the day after a public holi
 Calendar regression from card 2 **with vs without** the three holiday flags; nothing else changes.
 
 ## Decision rule
-Keep the flags if the validation MAPE on holiday-related days is lower **and** the overall MAPE is not higher. Report the number of holiday-related validation days (small sample).
+Keep the flags if the validation MAPE on holiday-related days is at least 0.5 points lower **and** the overall MAPE is not higher. Report the number of holiday-related validation days (small sample).
+
+*Minimum gain (Annika, 2026-12-08; team confirms): an improvement counts only if it is at least 0.5 MAPE points.*
 
 ## Checks
 - **Stay green:** all earlier checks.

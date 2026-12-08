@@ -9,7 +9,9 @@ The rolls deviation in month M−1 does not improve the bread forecast for month
 Bread model of card 2 **with vs without** one input: the average rolls deviation from the usual weekday × month level in month M−1. Nothing else changes.
 
 ## Decision rule
-Drop unless the bread validation MAPE is lower.
+Drop unless the bread validation MAPE is at least 0.5 points lower.
+
+*Minimum gain (Annika, 2026-12-08; team confirms): an improvement counts only if it is at least 0.5 MAPE points.*
 
 ## Checks
 - **Stay green:** all earlier checks.

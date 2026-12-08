@@ -9,7 +9,9 @@ The value one year earlier carries information beyond the weekday × month patte
 Calendar regression from card 2 **with vs without** one year-ago input. Either `lag_364` (turnover on the same weekday 364 days earlier) or the average turnover of the same month one year earlier. Choose one version before the run and record which. Nothing else changes.
 
 ## Decision rule
-Keep only if the validation MAPE is lower in at least 3 of groups 1–5 and not higher overall; otherwise drop.
+Keep only if the validation MAPE is lower in at least 3 of groups 1–5 **and** at least 0.5 points lower for groups 1–5 together; otherwise drop.
+
+*Minimum gain (Annika, 2026-12-08; team confirms): an improvement counts only if it is at least 0.5 MAPE points.*
 
 ## Checks
 - **Stay green:** all earlier checks.

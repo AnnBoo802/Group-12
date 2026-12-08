@@ -9,7 +9,9 @@ Kiel Week raises turnover: about +15 % on the training years, most for croissant
 Calendar regression from card 2 **with vs without** the Kiel Week flag (and its interaction with product group); nothing else changes.
 
 ## Decision rule
-Keep if the overall validation MAPE is not worse. Report the MAPE on the 9 Kiel Week days of the validation year as a **single case** (one Kiel Week).
+Keep if the MAPE on the Kiel Week days is at least 0.5 points lower **and** the overall validation MAPE is not worse. Report the MAPE on the 9 Kiel Week days of the validation year as a **single case** (one Kiel Week).
+
+*Minimum gain (Annika, 2026-12-08; team confirms): an improvement counts only if it is at least 0.5 MAPE points.*
 
 ## Checks
 - **Stay green:** all earlier checks.

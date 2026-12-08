@@ -9,7 +9,9 @@ Typical weather, known in advance, adds little: typical temperature or typical r
 Calendar regression from card 2 **with vs without** typical temperature and typical rain share per calendar week; nothing else changes.
 
 ## Decision rule
-Keep only if the validation MAPE is lower in at least 3 of groups 1–5. Otherwise the main result uses no weather, which resolves the open question "no weather vs typical weather" (team confirms).
+Keep only if the validation MAPE is lower in at least 3 of groups 1–5 **and** at least 0.5 points lower for groups 1–5 together. Otherwise the main result uses no weather, which resolves the open question "no weather vs typical weather" (team confirms).
+
+*Minimum gain (Annika, 2026-12-08; team confirms): an improvement counts only if it is at least 0.5 MAPE points.*
 
 ## Checks
 - **Stay green:** all earlier checks.
