@@ -14,6 +14,18 @@ One entry per run that counts. Never delete entries; mark superseded ones.
 **Commit:** <sha>
 -->
 
+## 2026-12-08: Card 1 (completed) Kaggle prediction file of the seasonal baseline
+**Change vs. previous best:** none to the model. Adds the last step of card 1: the Kaggle prediction file.
+**Data / features:** the same baseline table as the card 1 run (training 2013-07-01 – 2017-07-31 only, product group × weekday × month). Test IDs from `data/kaggle/test.csv`: 1,830 IDs, 2018-08-01 – 2019-07-30, 355 days (confectionery 354, seasonal bread 56). Every test ID has a baseline value. Output: `data/kaggle/submission_seasonal_baseline.csv` (`id`, `Umsatz`), gitignored (competition rules, DECISIONS.md 2026-12-06).
+**Config / seed(s):** none (deterministic). Hand recomputation in the check uses 20 IDs drawn with seed 2026.
+**Validation result:** unchanged, MAPE groups 1–5 together 21.0 % (the recorded per-group MAPE checks stay green). No test score: the test year has no sales locally; the Kaggle score is the one-time test result.
+**By segment:** average forecast per group in the test year: bread 120.9, rolls 408.7, croissants 162.8, confectionery 88.3, cakes 280.5, seasonal bread 69.7.
+**Checks:** all passing (32). New in `checks/test_kaggle_submission.py`, watched red first (3 failing because the file did not exist yet): test IDs encode date + group and lie after the validation year; submission has the sample's columns and IDs in the same order; no missing values, all above 0; 20 forecasts recomputed by hand from training rows match. The checks are skipped with a message on laptops without the Kaggle files.
+**Limits:** the table carries the validation bias (rolls +10.6 %, cakes +7.9 %) into the test year, and the test year starts a full year after training, so the Kaggle error is likely above 21.0 %. Kaggle's whole-year setting is not the monthly planning setting (CANVAS block 6; open questions).
+**Review:** `/review-results`, two separate reviewers. Validity: nothing blocking (all 1,830 values recomputed independently; a train+validation table would fail the hand-recomputation check on all 20 IDs; skip works without the Kaggle files). Question: 1 blocking (limits missing) and 5 notes, all fixed in the text.
+**Verdict:** card 1 complete (reference). Uploading to Kaggle is the team's step; agree who submits (5 submissions per day). When the score arrives, it is added to this log. Whether this baseline score counts as the project's test result or only as a reference on the leaderboard is a team question (CANVAS, open questions).
+**Commit:** the commit that adds this entry.
+
 ## 2026-12-06: Card 1 Seasonal baseline, end to end
 **Change vs. previous best:** first run (reference).
 **Data / features:** `umsatzdaten_gekuerzt.csv`. Training 2013-07-01 – 2017-07-31 (7,493 rows), validation 2017-08-01 – 2018-07-31 (1,841 rows). Baseline = training average per product group × weekday × month (447 combinations; `bakery/baseline.py`). Notebook `2_BaselineModel/seasonal_baseline.ipynb`; predictions in `2_BaselineModel/predictions/seasonal_baseline_validation.csv`.
@@ -26,7 +38,7 @@ One entry per run that counts. Never delete entries; mark superseded ones.
 - Observations: Easter 2018 (1 April) leaves bread −21.7 % in March and +18.5 % in April; confectionery February +47 %.
 **Checks:** all passing (27). New: checks 6 (forecast part), 7, 8 (rule and guard), 9 (baseline), 10, and plan checkpoints 5–6 (`checks/test_split_and_planning.py`, `checks/test_baseline.py`). The recorded MAPE per group is now a check.
 **Team comparison (2026-12-06 call):** every team member built card 1 on their own laptop without committing. All had the same checks passing and about the same validation score (groups 1–5 ≈ 21.0 %). Annika's build is committed as the agreed version.
-**Not yet done:** the prediction file in the Kaggle format. The Kaggle test file (`data/kaggle/test.csv`, gitignored) has not been downloaded yet; the Kaggle check and file follow in a separate commit.
+**Not yet done:** the prediction file in the Kaggle format (done 2026-12-08, see the entry above).
 **Verdict:** adopted as the reference. The level bias for rolls and cakes is an open team question (CANVAS, open questions).
 **Commit:** the commit that adds this entry.
 

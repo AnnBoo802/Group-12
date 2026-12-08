@@ -110,7 +110,7 @@ See the [data fact sheet](docs/data-fact-sheet.md) for source coverage, missing 
 
 ### 8. Checks 🤖
 <!-- Checkpoints and the invariants that must hold at each (row counts, keys, date ranges, IDs, baseline). Link checks/. -->
-**Analysis plan:** [GitHub issue #2](https://github.com/AnnBoo802/Group-12/issues/2) (label `analysis-plan`, 2026-11-29; local copy [issues/plan-bakery-forecast.md](issues/plan-bakery-forecast.md)): checkpoints 1–6 confirmed by the team; the Kaggle template check is out of scope for now.
+**Analysis plan:** [GitHub issue #2](https://github.com/AnnBoo802/Group-12/issues/2) (label `analysis-plan`, 2026-11-29; local copy [issues/plan-bakery-forecast.md](issues/plan-bakery-forecast.md)): checkpoints 1–6 confirmed by the team; the Kaggle template check was added with card 1 (check 11, 2026-12-08).
 Run with `uv run python -m pytest checks`. ✅ marks checks implemented in [checks/](checks/).
 - **Plan:** [Monthly bakery sales forecast plan](issues/plan-monthly-bakery-sales-forecast.md)
 
@@ -124,6 +124,7 @@ Run with `uv run python -m pytest checks`. ✅ marks checks implemented in [chec
 8. ✅ (rule) Sales-based features for a day in month M+1 use data up to the last day of month M−1 only. The rule, hand-counted cases and the guard `bakery.planning.assert_known_on_planning_day` are tested. Apply the guard to every sales feature when it is added (cards 8, 9).
 9. ✅ (baseline) The seasonal baseline uses training dates only: it refuses validation rows and does not change when validation sales change (`test_baseline.py`). Typical weather and other fitted steps follow with their cards.
 10. ✅ Weekday order in outputs is Monday–Sunday (`bakery.metrics.by_weekday`, `test_baseline.py`).
+11. ✅ Kaggle file: test IDs encode date + group and lie after the validation year; the submission has the IDs and columns of `sample_submission.csv` in the same order, no gaps, all above 0; 20 forecasts recomputed by hand from training rows (`test_kaggle_submission.py`; skipped on laptops without the Kaggle files).
 
 Shared code for notebooks and checks: [bakery/](bakery/) (split dates, M−1 rule, seasonal baseline, metrics).
 
@@ -137,7 +138,7 @@ Cards from the analysis plan (2026-12-06, approved by Annika for the team); one 
 
 | Card | Change | Blocked by | Status |
 |---|---|---|---|
-| [1 Seasonal baseline, end to end](issues/01-seasonal-baseline-end-to-end.md) | reference | none | ✅ done 2026-12-06 (validation; team compared, same checks and score). Kaggle prediction file still open |
+| [1 Seasonal baseline, end to end](issues/01-seasonal-baseline-end-to-end.md) | reference | none | ✅ done 2026-12-08: validation run 2026-12-06 (team compared, same checks and score); Kaggle prediction file 2026-12-08 (local, gitignored). |
 | [2 Calendar regression (H1)](issues/02-calendar-regression.md) | model | 1 | open |
 | [3 Holiday flags (H2)](issues/03-holiday-flags.md) | ± holiday flags | 2 | open |
 | [4 Kiel Week (H3)](issues/04-kiel-week.md) | ± Kiel Week | 2 | open |
@@ -149,7 +150,7 @@ Cards from the analysis plan (2026-12-06, approved by Annika for the team); one 
 
 **Best so far = the bar to beat:** seasonal baseline ([2_BaselineModel/seasonal_baseline.ipynb](2_BaselineModel/seasonal_baseline.ipynb)), validation MAPE bread 19.9 %, rolls 18.9 %, croissants 21.0 %, confectionery 25.7 %, cakes 19.7 % (groups 1–5 together 21.0 %); seasonal bread 54.3 % (reported separately). Bias: rolls +10.6 %, cakes +7.9 % too high (each in 11 of 12 months); bread −3.8 %.
 
-The decision-rule thresholds in cards 2–9 come from the analysis plan, where they are marked as an agent proposal. *The team confirms them before card 2 is evaluated on the validation year.*
+The decision-rule thresholds in cards 2–9 come from the analysis plan, where they are marked as an agent proposal. On 2026-12-08 Annika added a minimum gain: an improvement counts only if it is at least 0.5 MAPE points (card 6 excluded: never adopted). *The team confirms the thresholds before card 2 is evaluated on the validation year.* Cards reviewed with `/to-experiments` on 2026-12-08: all nine kept; only card 1 is run for now; no neural-network card yet; how to handle the baseline's level bias stays a team question (open questions).
 
 **Review lab (week 5):** [2_BaselineModel/review_lab_first_forecast.ipynb](2_BaselineModel/review_lab_first_forecast.ipynb).
 - Annika's review found 7 problems, with one check each. After fixing them, the model is still worse than the seasonal baseline in every group (33.0 % vs 22.0 %).
@@ -167,6 +168,7 @@ The decision-rule thresholds in cards 2–9 come from the analysis plan, where t
 ## Open questions
 <!-- Parking lot. Each item names who resolves it. -->
 - **Kaggle submission vs. monthly setting:** the Kaggle test year has no sales, so sales-based features cannot be computed there. Submit a model without sales features, or skip such features for Kaggle? *Team decides before modelling.*
+- **Which Kaggle score counts as the test result?** The test year is used once (DECISIONS.md, 2026-11-17). Is the card 1 baseline submission only a reference on the leaderboard, and the final model's submission the project's test result? Each score goes into `experiments/LOG.md`. *Team decides before the first upload.*
 - **No weather vs. typical weather** for the main result: *team decides from validation results (both allowed, no observed weather).*
 - **Source for holidays and school holidays (Schleswig-Holstein):** *team picks a source; agent adds it to AGENTS.md and the README.*
 - **Safety margin** for sold-out vs. leftovers: possible extension; needs cost information from the manager. *Team.*

@@ -11,6 +11,31 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-08: Experiment cards reviewed: Kaggle file in card 1, minimum gain 0.5 MAPE points
+**Canvas block:** 4, 9
+**Decision:**
+- The Kaggle prediction file stays part of card 1 (end to end includes the final output format). Card 1 is done only when that file exists and its check is green.
+- Every decision rule in cards 2–5 and 7–9 now needs a minimum gain of 0.5 MAPE points on the measure the card targets (groups 1–5 together, holiday days, Kiel Week days or bread). Card 6 is never adopted, so it has no rule to change.
+- All nine cards are kept (card 9 stays optional). Only card 1 is run for now. No neural-network card yet.
+- The baseline's level bias (rolls +10.6 %, cakes +7.9 %) does not get its own card for now; the team decides how to handle it (CANVAS, open questions).
+**Reason:** with one validation year, very small differences can be chance; 0.5 points is a simple guard against adopting them.
+**Alternatives considered:** a separate card 1b for the Kaggle file (rejected: card 1 should be complete); a recent-level baseline card before card 2 (left to the team); thresholds as written without a minimum gain.
+**Decided by:** Annika (via `/to-experiments`); the team confirms the thresholds before card 2 is judged.
+
+## 2026-12-06: Kaggle forecast from the training years only
+**Canvas block:** 6, 7
+**Decision:** The card 1 Kaggle prediction file uses the same baseline table as the validation run, fitted on the training years only (2013-07-01 – 2017-07-31).
+**Reason:** the Kaggle file then comes from exactly the model whose validation error was measured (21.0 %); no second, unvalidated version.
+**Alternatives considered:** refit on training + validation years (2013-07 – 2018-07): closer in time to the test year, but not validated. Can be revisited for the final model.
+**Decided by:** Annika (meeting preparation, 2026-12-06; recorded 2026-12-08)
+
+## 2026-12-06: Kaggle test file stays out of the public repository
+**Canvas block:** 6, 7 (data and test year)
+**Decision:** The Kaggle test file (and any other file from the competition's Data tab) is kept locally in `data/kaggle/`, which is gitignored. It is never committed or shared through the repository. Each team member joins the competition and downloads the file themselves.
+**Reason:** The competition rules say: "You may use the provided sales and weather datasets only for your course project." They allow use, not publication, and our repository is public. Other rules noted: at most 5 team members, at most 5 submissions per day.
+**Alternatives considered:** committing the file so the team has it automatically (rejected: the rules do not allow redistribution; everyone has to accept the rules anyway).
+**Decided by:** Annika (rules checked on the competition page, 2026-12-06)
+
 ## 2026-12-06: Annika's time-series notebook (bread + rolls) accepted after review
 **Canvas block:** 2, 6, 8 (descriptive; no model result)
 **Decision:** Accept `1_DatasetCharacteristics/annika-time-series.ipynb` (product groups 1 bread and 2 rolls, training years only): trend, seasonality, autocorrelation, differencing, lag variables under the M−1 rule, and what this means for trusting a forecast.
