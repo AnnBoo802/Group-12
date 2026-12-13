@@ -11,6 +11,17 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-13: Kaggle rules checked again: team limit 4, external sources named in the README
+**Canvas block:** 5, 6 (data and test year)
+**Decision:**
+- The Kaggle rules are summarised in [docs/kaggle-rules.md](docs/kaggle-rules.md), the team's reference for the competition.
+- **Correction:** the team limit is **4 members**, not 5 as written in "Kaggle test file stays out of the public repository" (2026-12-06). Our team of 4 is within the limit; nothing else changes.
+- Every additional public data source is named in the "Data" section of README.md, as the rules require. Added now: the consumer price index (card 7) and the computed Schleswig-Holstein holidays (cards 2 and 3).
+- The submission file keeps the column names of `sample_submission.csv` (`id`, `Umsatz`), although the example on the Overview tab writes `umsatz`; Kaggle scored card 1's file in this format.
+**Reason:** Thomas copied the Overview, Data and Rules tabs and compared them with the team's records; the rule on naming sources was not recorded yet.
+**Alternatives considered:** committing the copied page text (rejected: the repository is public and the text is Kaggle's; a summary with a link is enough).
+**Decided by:** Thomas (2026-12-13)
+
 ## 2026-12-13: Overall MAPE decides whether a card is adopted
 **Canvas block:** 4, 9
 **Decision:**
