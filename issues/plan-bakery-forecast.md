@@ -66,7 +66,7 @@ Confirmed by the team on 2026-11-29. Each check compares with an independent sou
    - Exactly 16 rows (3 dates) without weather.
    - Every row gets the latest inflation quarter published on or before its planning day.
 3. **Features** (canvas block 6, calendar)
-   - 36 public holidays in the training years; Reformation Day only in 2017.
+   - 36 public holidays in the training years; Reformation Day only in 2017 within the training years (permanent holiday in Schleswig-Holstein from 2018 on; matters for the test year, see card 2).
    - Product group and weekday one-hot: exactly one 1 per row; weekdays ordered Monday–Sunday.
    - Weather columns stay in the data, but the main feature set contains no observed weather.
    - Typical weather and typical rain share computed from training dates only.

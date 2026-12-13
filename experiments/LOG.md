@@ -23,7 +23,8 @@ One entry per run that counts. Never delete entries; mark superseded ones.
 **Checks:** all passing (32). New in `checks/test_kaggle_submission.py`, watched red first (3 failing because the file did not exist yet): test IDs encode date + group and lie after the validation year; submission has the sample's columns and IDs in the same order; no missing values, all above 0; 20 forecasts recomputed by hand from training rows match. The checks are skipped with a message on laptops without the Kaggle files.
 **Limits:** the table carries the validation bias (rolls +10.6 %, cakes +7.9 %) into the test year, and the test year starts a full year after training, so the Kaggle error is likely above 21.0 %. Kaggle's whole-year setting is not the monthly planning setting (CANVAS block 6; open questions).
 **Review:** `/review-results`, two separate reviewers. Validity: nothing blocking (all 1,830 values recomputed independently; a train+validation table would fail the hand-recomputation check on all 20 IDs; skip works without the Kaggle files). Question: 1 blocking (limits missing) and 5 notes, all fixed in the text.
-**Verdict:** card 1 complete (reference). Uploading to Kaggle is the team's step; agree who submits (5 submissions per day). When the score arrives, it is added to this log. Whether this baseline score counts as the project's test result or only as a reference on the leaderboard is a team question (CANVAS, open questions).
+**Kaggle:** uploaded by the team on 2026-12-13 (Kaggle team formed). Public score **0.19990**. The public score covers only part of the test year, so it is not the same as the validation MAPE (21.0 %).
+**Verdict:** forecast: reference (card 1 is the baseline, nothing to adopt or reject). Finding: **accepted** (Annika, 2026-12-13; review found nothing blocking after the fixes). Card 1 complete. Uploading to Kaggle is the team's step; agree who submits (5 submissions per day). When the score arrives, it is added to this log. Whether this baseline score counts as the project's test result or only as a reference on the leaderboard is a team question (CANVAS, open questions).
 **Commit:** the commit that adds this entry.
 
 ## 2026-12-06: Card 1 Seasonal baseline, end to end
@@ -39,7 +40,7 @@ One entry per run that counts. Never delete entries; mark superseded ones.
 **Checks:** all passing (27). New: checks 6 (forecast part), 7, 8 (rule and guard), 9 (baseline), 10, and plan checkpoints 5–6 (`checks/test_split_and_planning.py`, `checks/test_baseline.py`). The recorded MAPE per group is now a check.
 **Team comparison (2026-12-06 call):** every team member built card 1 on their own laptop without committing. All had the same checks passing and about the same validation score (groups 1–5 ≈ 21.0 %). Annika's build is committed as the agreed version.
 **Not yet done:** the prediction file in the Kaggle format (done 2026-12-08, see the entry above).
-**Verdict:** adopted as the reference. The level bias for rolls and cakes is an open team question (CANVAS, open questions).
+**Verdict:** adopted as the reference. Finding: accepted (2026-12-13, see the entry above). The level bias for rolls and cakes is an open team question (CANVAS, open questions).
 **Commit:** the commit that adds this entry.
 
 ## 2026-12-06: (no card) Descriptive time series of bread and rolls (Annika)

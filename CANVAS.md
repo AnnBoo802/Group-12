@@ -139,7 +139,7 @@ Cards from the analysis plan (2026-12-06, approved by Annika for the team); one 
 | Card | Change | Blocked by | Status |
 |---|---|---|---|
 | [1 Seasonal baseline, end to end](issues/01-seasonal-baseline-end-to-end.md) | reference | none | ✅ done 2026-12-08: validation run 2026-12-06 (team compared, same checks and score); Kaggle prediction file 2026-12-08 (local, gitignored). |
-| [2 Calendar regression (H1)](issues/02-calendar-regression.md) | model | 1 | open |
+| [2 Calendar regression (H1)](issues/02-calendar-regression.md) | model: linear regression on log(turnover), weekday × group, month × group, one year trend, holiday flags, Kiel Week × group | 1 | ready to build (updated 2026-12-13, Annika's choice); notebook in `3_Model/`, Kaggle file for this card |
 | [3 Holiday flags (H2)](issues/03-holiday-flags.md) | ± holiday flags | 2 | open |
 | [4 Kiel Week (H3)](issues/04-kiel-week.md) | ± Kiel Week | 2 | open |
 | [5 Typical weather (H4)](issues/05-typical-weather.md) | + typical weather | 2 | open |
@@ -147,6 +147,8 @@ Cards from the analysis plan (2026-12-06, approved by Annika for the team); one 
 | [7 Published inflation (H6)](issues/07-published-inflation.md) | + inflation | 2 | open |
 | [8 Rolls of M−1 for bread (H7)](issues/08-rolls-for-bread.md) | + rolls feature | 2 | open |
 | [9 Year-ago value (optional)](issues/09-year-ago-level.md) | + lag 364 / last year's month | 2 | open |
+
+**Kaggle public score of card 1:** 0.19990 (uploaded 2026-12-13; covers only part of the test year, not comparable with the validation MAPE).
 
 **Best so far = the bar to beat:** seasonal baseline ([2_BaselineModel/seasonal_baseline.ipynb](2_BaselineModel/seasonal_baseline.ipynb)), validation MAPE bread 19.9 %, rolls 18.9 %, croissants 21.0 %, confectionery 25.7 %, cakes 19.7 % (groups 1–5 together 21.0 %); seasonal bread 54.3 % (reported separately). Bias: rolls +10.6 %, cakes +7.9 % too high (each in 11 of 12 months); bread −3.8 %.
 

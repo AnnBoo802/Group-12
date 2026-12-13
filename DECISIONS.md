@@ -11,6 +11,28 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-13: Card 2 (linear model): variables, target, trend and Kaggle coverage
+**Canvas block:** 4, 6, 9
+**Decision (Annika's choice):**
+- **Variables:** weekday × product group, month × product group, one year trend, holiday flags (open holiday, day before, day after; Schleswig-Holstein), Kiel Week × product group. No sales-based inputs, no weather.
+- **Target:** log(turnover); forecasts are back-transformed with exp() before MAPE and MAE.
+- **Trend:** one straight-line trend for all groups, fitted on the training years and extended into the validation and test years.
+- **Holidays:** Reformation Day (31 Oct) counts in 2017 and from 2018 on (permanent public holiday in Schleswig-Holstein since 2018). The Kaggle test file has no row on 2018-10-31, which fits.
+- **Kaggle coverage:** every test ID can be predicted. All inputs come from the calendar; `kiwo.csv` covers Kiel Week 2019 (2019-06-22 – 06-30, 9 days, all with test rows); seasonal bread appears in the test year only in November and December, months it also has in training.
+- **Kaggle file:** the model fitted on the training years only, as for card 1 (DECISIONS.md, 2026-12-06).
+- **Decision rule:** unchanged (better than card 1 in each of groups 1–5 and at least 0.5 points better together, on the same 1,841 validation rows).
+**Reason:**
+- Month × group keeps card 1's group-specific season, so the comparison tests what is new (trend, holidays, Kiel Week), not a weaker season.
+- The log target gives effects in % and no negative forecasts (the review lab's linear model on raw turnover gave some).
+- One trend is the simplest way to test whether card 1's level bias can be corrected.
+**Alternatives considered:**
+- month for all groups together (weaker season);
+- the minimal model without holidays and Kiel Week;
+- raw turnover as target;
+- a trend per product group (riskier when extended 2 years);
+- no trend.
+**Decided by:** Annika (2026-12-13; team informed in the week-6 session)
+
 ## 2026-12-08: Experiment cards reviewed: Kaggle file in card 1, minimum gain 0.5 MAPE points
 **Canvas block:** 4, 9
 **Decision:**
