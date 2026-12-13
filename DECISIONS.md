@@ -11,6 +11,19 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-13: Card 2 version chosen; who takes cards 3–9
+**Canvas block:** 9
+**Decision:**
+- **Card 2:** the team compared the members' card 2 versions and chose Annika's (log(turnover), month × group, one year trend, holiday flags, Kiel Week × group; see the next entry). Later cards build on this version.
+- **Cards per person:** Thomas: cards 3 and 4 (holiday flags, Kiel Week). Prashant: cards 5 and 6 (typical weather, observed rain). Syed: card 7 (published inflation). Annika: card 9 (year-ago value).
+- **Card 8** (rolls of M−1 for bread) is dropped.
+**Reason:**
+- Annika's version was the best of the team's card 2 versions.
+- Card 8 needs rolls sales up to month M−1, which the Kaggle test year does not contain, so it cannot produce a Kaggle file.
+**Open:** the forecast verdict of card 2 against card 1 is not taken yet. In Annika's preparation run (validation year, same 1,841 rows) card 2 was better together (17.5 % vs 21.0 % MAPE, groups 1–5) but worse for bread (20.7 % vs 19.9 %), so the decision rule as written is not met. It also forecast too low in every group, mainly because the one trend (−4.4 %/year) extends a decline that stopped after 2015/16. The formal card 2 run (`/implement-experiment`) and the verdict follow.
+**Alternatives considered:** keeping card 8 with a fallback for the test year (rejected: no rolls sales there).
+**Decided by:** team (week-6 session, 2026-12-13), recorded by Annika
+
 ## 2026-12-13: Card 2 (linear model): variables, target, trend and Kaggle coverage
 **Canvas block:** 4, 6, 9
 **Decision (Annika's choice):**
@@ -31,7 +44,7 @@ Newest first. One entry per decision taken at a stop point.
 - raw turnover as target;
 - a trend per product group (riskier when extended 2 years);
 - no trend.
-**Decided by:** Annika (2026-12-13), as a proposal; the team confirms or changes it in the week-6 session
+**Decided by:** Annika (2026-12-13); the team chose this version as card 2 in the week-6 session (2026-12-13)
 
 ## 2026-12-08: Experiment cards reviewed: Kaggle file in card 1, minimum gain 0.5 MAPE points
 **Canvas block:** 4, 9
