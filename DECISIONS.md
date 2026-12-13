@@ -31,7 +31,7 @@ Newest first. One entry per decision taken at a stop point.
 - raw turnover as target;
 - a trend per product group (riskier when extended 2 years);
 - no trend.
-**Decided by:** Annika (2026-12-13; team informed in the week-6 session)
+**Decided by:** Annika (2026-12-13), as a proposal; the team confirms or changes it in the week-6 session
 
 ## 2026-12-08: Experiment cards reviewed: Kaggle file in card 1, minimum gain 0.5 MAPE points
 **Canvas block:** 4, 9
