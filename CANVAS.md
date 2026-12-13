@@ -51,7 +51,7 @@
 **Analysis plan:** [GitHub issue #2](https://github.com/AnnBoo802/Group-12/issues/2) (label `analysis-plan`, 2026-11-29; local copy [issues/plan-bakery-forecast.md](issues/plan-bakery-forecast.md)): hypotheses 1–7 with decision rules on the validation year.
 - **Metrics:** MAPE per product group (main, course requirement) and MAE in turnover alongside (shows what an error means in money terms).
 - **Error direction:** too low (sold out) and too high (leftovers) are weighted equally, because their costs are unknown. Limit: the manager may need a safety margin on top.
-- **Good enough:** lower MAPE than the seasonal baseline in each of product groups 1–5 on validation data. Seasonal bread (6) is reported separately (only 5 seasons).
+- **Good enough:** MAPE for product groups 1–5 together at least 0.5 points lower than the seasonal baseline on validation data (changed 2026-12-13, DECISIONS.md; before: lower in each of groups 1–5). The MAPE per group is still reported, so a group that gets worse stays visible. Seasonal bread (6) is reported separately (only 5 seasons).
 - **Segments to check:** product group, weekday, holidays, Kiel Week (only 5 occurrences: report with that limit).
 - **Baseline to beat:** seasonal baseline = average turnover per product group × weekday × month, computed on the training years only. Second reference: linear regression (course requirement).
 - **Plan:** [Monthly bakery sales forecast plan](issues/plan-monthly-bakery-sales-forecast.md)
@@ -139,7 +139,7 @@ Cards from the analysis plan (2026-12-06, approved by Annika for the team); one 
 | Card | Change | Blocked by | Status |
 |---|---|---|---|
 | [1 Seasonal baseline, end to end](issues/01-seasonal-baseline-end-to-end.md) | reference | none | ✅ done 2026-12-08: validation run 2026-12-06 (team compared, same checks and score); Kaggle prediction file 2026-12-08 (local, gitignored). |
-| [2 Calendar regression (H1)](issues/02-calendar-regression.md) | model: linear regression on log(turnover), weekday × group, month × group, one year trend, holiday flags, Kiel Week × group | 1 | forecast: rejected, card 1 stays the forecast (team, 2026-12-13): decision rule not met, bread 20.7 % vs 19.9 %. Annika's version is the team's card 2 |
+| [2 Calendar regression (H1)](issues/02-calendar-regression.md) | model: linear regression on log(turnover), weekday × group, month × group, one year trend, holiday flags, Kiel Week × group | 1 | run 2026-12-13 (`3_Model/card2_calendar_regression.ipynb`): groups 1–5 17.50 % vs 21.03 %, bread 20.71 % vs 19.91 %. Forecast: rejected, card 1 stays the forecast (team). Finding: open (review not run) |
 | [3 Holiday flags (H2)](issues/03-holiday-flags.md) | ± holiday flags | 2 | open (Thomas) |
 | [4 Kiel Week (H3)](issues/04-kiel-week.md) | ± Kiel Week | 2 | open (Thomas) |
 | [5 Typical weather (H4)](issues/05-typical-weather.md) | + typical weather | 2 | open (Prashant) |

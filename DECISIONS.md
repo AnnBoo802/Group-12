@@ -11,6 +11,18 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-13: Overall MAPE decides whether a card is adopted
+**Canvas block:** 4, 9
+**Decision:**
+- A change is adopted if the validation MAPE for **product groups 1–5 together** is at least 0.5 points lower than the current forecast. It no longer has to be lower in each group (card 2) or in at least 3 of 5 groups (cards 5, 7, 9).
+- The MAPE, MAE and bias **per group** are still reported for every card, so a group that gets worse stays visible.
+- Unchanged: cards 3 and 4 (their own measure on holiday or Kiel Week days, and the overall MAPE not higher); card 6 (never adopted); seasonal bread (6) reported separately.
+- Replaces the "good enough" part of the success criterion of 2026-11-17 and the 0.5-point rules of 2026-12-08 for cards 5, 7 and 9.
+**Reason:** the operations manager plans the whole order, so the overall error matters most. With one validation year, "every group" can fail on one group by a small margin (card 2: bread 0.8 points worse while the total was 3.5 points better).
+**Note:** this rule was changed **after** seeing the card 2 result. Card 2 is **not** judged again: its verdict (rejected, card 1 stays the forecast) stands. The new rule applies from cards 3–9 on.
+**Alternatives considered:** keep "each of groups 1–5" (strict, but one group can block a clear overall gain); "at least 3 of 5 groups" (as cards 5, 7, 9 had).
+**Decided by:** Annika (2026-12-13)
+
 ## 2026-12-13: Card 2 not adopted, card 1 stays the forecast
 **Canvas block:** 4, 9
 **Decision:** forecast verdict for card 2: **rejected**. The seasonal baseline (card 1) stays the team's forecast and the reference for the next cards.

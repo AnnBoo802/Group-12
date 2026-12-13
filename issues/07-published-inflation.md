@@ -9,7 +9,7 @@ The latest quarterly inflation published before the planning day adds little. On
 Calendar regression from card 2 **with vs without** published quarterly inflation, from `data/external/inflation_germany_quarterly.csv`, using the latest quarter with `available_from` ≤ planning day. Nothing else changes.
 
 ## Decision rule
-Keep only if the validation MAPE is lower in at least 3 of groups 1–5 **and** at least 0.5 points lower for groups 1–5 together; otherwise drop.
+Keep only if the validation MAPE for groups 1–5 together is at least 0.5 points lower (rule changed 2026-12-13: overall MAPE decides; the MAPE per group is reported, not required); otherwise drop.
 
 *Minimum gain (Annika, 2026-12-08; team confirms): an improvement counts only if it is at least 0.5 MAPE points.*
 

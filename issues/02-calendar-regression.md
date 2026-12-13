@@ -31,6 +31,8 @@ No sales-based inputs and no weather: the Kaggle test year has no sales, and obs
 - the coefficients that matter, in plain words (e.g. "Sunday: rolls +34 % vs Monday"), without causal claims
 
 ## Decision rule
+*Rule changed on 2026-12-13, after this card was run: from now on the overall MAPE of groups 1–5 decides (DECISIONS.md). The rule below is the one card 2 was judged by.*
+
 Adopt as main model if the validation MAPE is lower than the seasonal baseline in **each** of groups 1–5 **and** at least 0.5 points lower for groups 1–5 together; otherwise keep the seasonal baseline and report why. Compared on the same 1,841 validation rows as card 1. Seasonal bread (6) is reported separately. Report MAE and the bias per group next to card 1, and whether the trend reduced card 1's bias for rolls and cakes.
 
 *Minimum gain (Annika, 2026-12-08; team confirms): an improvement counts only if it is at least 0.5 MAPE points.*

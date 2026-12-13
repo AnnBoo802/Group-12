@@ -14,6 +14,22 @@ One entry per run that counts. Never delete entries; mark superseded ones.
 **Commit:** <sha>
 -->
 
+## 2026-12-13: Card 2 Calendar regression (formal run)
+**Change vs. previous best:** model: seasonal baseline (card 1) → linear regression (OLS) on log(turnover). Same weekday × group and month × group pattern as card 1, plus one year trend, Schleswig-Holstein holiday flags (open, day before, day after) and Kiel Week × group. Design: Annika's choice, chosen by the team on 2026-12-13 (DECISIONS.md).
+**Data / features:** `umsatzdaten_gekuerzt.csv`, `kiwo.csv`. Training 2013-07-01 – 2017-07-31 (7,493 rows), validation 2017-08-01 – 2018-07-31 (1,841 rows, same IDs as card 1). 109 inputs (each group's January is the reference month). Holidays from fixed dates + Easter, 36 in the training years. Code `bakery/calendar_regression.py`, notebook `3_Model/card2_calendar_regression.ipynb`, predictions `3_Model/predictions/card2_calendar_regression_validation.csv`.
+**Config / seed(s):** none (deterministic, ordinary least squares).
+**Validation result:** MAPE groups 1–5 together **17.50 %** (card 1: 21.03 %), 3.53 points better.
+**By segment:**
+- MAPE per group (card 1 → card 2): bread 19.91 → **20.71** (worse), rolls 18.87 → 11.69, croissants 21.03 → 18.07, confectionery 25.66 → 23.33, cakes 19.68 → 13.72; seasonal bread 54.31 → 46.43.
+- Bias (card 1 → card 2): bread −3.8 → −16.5 %, rolls +10.6 → −2.9 %, croissants +1.6 → −11.9 %, confectionery +1.9 → −12.2 %, cakes +7.9 → −6.1 %. Bread is too low in all 12 validation months.
+- Effects (training years, associations): trend −4.4 %/year; day before a holiday +31 %, open holiday +30 %, day after +19 %; Kiel Week croissants +27 %, rolls +22 %, bread +10 %; Sunday vs Monday rolls +51 %, bread −46 %.
+- Diagnosis: turnover dropped once in 2015/16 and then stopped falling (bread 117 → 125, croissants 150 → 160 from the last training year to validation), while the one trend keeps falling. About 3 % of the gap comes from the log back-transform (smearing factor 1.028).
+**Checks:** all passing (47). New in `checks/test_calendar_regression.py` (15), watched red first (5 failing because the output files did not exist): holiday list against official dates for 2016 and 2018; 36 holidays in training; Reformation Day only 2017 and from 2018; no Kaggle test row on 2018-10-31; day before/after by calendar day; one weekday and one month column per row; no sales or weather input; fit refuses validation rows; shuffled validation sales leave the coefficients unchanged; Sunday/Monday rolls effect against a hand computation; prediction file has card 1's 1,841 IDs, none missing, all above 0, matches the model; recorded MAPE per group reproduces; Kaggle file has the template's IDs and order and matches the training fit.
+**Kaggle:** `data/kaggle/submission_card2_calendar_regression.csv` (1,830 IDs, gitignored). Average forecast per group 16–23 % below card 1's, because the trend is extended one more year; likely too low. Not uploaded.
+**Limits:** one validation year; one trend estimate; the trend is the weak point of this design. No weather.
+**Verdict:** forecast: **rejected** by the decision rule (bread worse; better in 4 of 5 groups and 3.53 points together). Card 1 stays the forecast (team, 2026-12-13, DECISIONS.md). Finding: open, `/review-results` not run yet; the team decides accept / redo (e.g. a different trend) / drop.
+**Commit:** the commit that adds this entry.
+
 ## 2026-12-08: Card 1 (completed) Kaggle prediction file of the seasonal baseline
 **Change vs. previous best:** none to the model. Adds the last step of card 1: the Kaggle prediction file.
 **Data / features:** the same baseline table as the card 1 run (training 2013-07-01 – 2017-07-31 only, product group × weekday × month). Test IDs from `data/kaggle/test.csv`: 1,830 IDs, 2018-08-01 – 2019-07-30, 355 days (confectionery 354, seasonal bread 56). Every test ID has a baseline value. Output: `data/kaggle/submission_seasonal_baseline.csv` (`id`, `Umsatz`), gitignored (competition rules, DECISIONS.md 2026-12-06).
