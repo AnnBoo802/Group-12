@@ -11,6 +11,21 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-13: Cards 3 and 4 (Thomas): open-holiday flag per group, Kiel Week removal test
+**Canvas block:** 9
+**Decision (chosen before the runs):**
+- **Card 3** becomes an addition to card 2: the shared open-holiday flag `holiday_open` is replaced by one open-holiday flag per product group (+4 inputs). The flags for the day before and the day after a holiday stay shared, as in card 2.
+- **Card 4** becomes a removal test: card 2 without Kiel Week × product group (−5 inputs).
+- Both cards are judged against **card 2** by their own rule: at least 0.5 points better on the 21 holiday-related validation days (card 3) or on the 9 Kiel Week days (card 4), and not worse for groups 1–5 together. Card 1 is reported next to them. Whether a linear card replaces card 1 as the team's forecast is left to the team call.
+- Shared code: an option `open_holiday_by_group` in `bakery/calendar_regression.py`, off by default, so card 2 is unchanged. Card 4 needs no code change (the model gets an empty list of Kiel Week dates).
+**Reason:**
+- Card 2 already contains the holiday flags and Kiel Week × group, so the cards' original "with vs without" would only remove them. Splitting the open-holiday flag tests what H5 found: bread −45 %, rolls +65 % on open holidays, which one shared flag (+30 %) averages out.
+- Only the open-holiday flag is split, not the day before and the day after: 4 instead of about 14 more inputs, so less risk of fitting chance patterns (17 open holidays in the training years, 3 in the validation year).
+- Kiel Week × group already has one effect per group in card 2, so the useful test is whether it earns its place.
+**Alternatives considered:** card 3 as a removal test (card 2 without holiday flags); all three holiday flags per group (+14 inputs, higher overfitting risk).
+**Note:** the cards were assigned with the original wording (2026-12-13); the team confirms the changed design.
+**Decided by:** Thomas (2026-12-13)
+
 ## 2026-12-13: Kaggle rules checked again: team limit 4, external sources named in the README
 **Canvas block:** 5, 6 (data and test year)
 **Decision:**
