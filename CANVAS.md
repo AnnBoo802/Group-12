@@ -139,7 +139,7 @@ Cards from the analysis plan (2026-12-06, approved by Annika for the team); one 
 | Card | Change | Blocked by | Status |
 |---|---|---|---|
 | [1 Seasonal baseline, end to end](issues/01-seasonal-baseline-end-to-end.md) | reference | none | ✅ done 2026-12-08: validation run 2026-12-06 (team compared, same checks and score); Kaggle prediction file 2026-12-08 (local, gitignored). |
-| [2 Calendar regression (H1)](issues/02-calendar-regression.md) | model: linear regression on log(turnover), weekday × group, month × group, one year trend, holiday flags, Kiel Week × group | 1 | team chose Annika's version (week-6 session, 2026-12-13); verdict against card 1 still open (bread worse in the preparation run); notebook in `3_Model/`, Kaggle file for this card |
+| [2 Calendar regression (H1)](issues/02-calendar-regression.md) | model: linear regression on log(turnover), weekday × group, month × group, one year trend, holiday flags, Kiel Week × group | 1 | forecast: rejected, card 1 stays the forecast (team, 2026-12-13): decision rule not met, bread 20.7 % vs 19.9 %. Annika's version is the team's card 2 |
 | [3 Holiday flags (H2)](issues/03-holiday-flags.md) | ± holiday flags | 2 | open (Thomas) |
 | [4 Kiel Week (H3)](issues/04-kiel-week.md) | ± Kiel Week | 2 | open (Thomas) |
 | [5 Typical weather (H4)](issues/05-typical-weather.md) | + typical weather | 2 | open (Prashant) |

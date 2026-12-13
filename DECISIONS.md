@@ -11,6 +11,16 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-13: Card 2 not adopted, card 1 stays the forecast
+**Canvas block:** 4, 9
+**Decision:** forecast verdict for card 2: **rejected**. The seasonal baseline (card 1) stays the team's forecast and the reference for the next cards.
+**Reason:**
+- The decision rule as written is not met. Card 2 was 3.5 points better for groups 1–5 together, but worse for bread (20.7 % vs 19.9 % MAPE), and the rule requires every group 1–5 to improve.
+- It forecast too low in every group (bread −16.5 %), and the one trend would pull the Kaggle year even lower.
+**Alternatives considered:** adopting card 2 because of the large gain overall (rejected: that would change the rule after seeing the result).
+**Not affected:** Annika's version remains the team's card 2 (entry below). The finding verdict (accept/redo/drop) is not recorded yet. The numbers come from the preparation run, so there is no card 2 entry in `experiments/LOG.md`.
+**Decided by:** team (week-6 session, 2026-12-13), recorded by Annika
+
 ## 2026-12-13: Card 2 version chosen; who takes cards 3–9
 **Canvas block:** 9
 **Decision:**
@@ -20,7 +30,7 @@ Newest first. One entry per decision taken at a stop point.
 **Reason:**
 - Annika's version was the best of the team's card 2 versions.
 - Card 8 needs rolls sales up to month M−1, which the Kaggle test year does not contain, so it cannot produce a Kaggle file.
-**Open:** the forecast verdict of card 2 against card 1 is not taken yet. In Annika's preparation run (validation year, same 1,841 rows) card 2 was better together (17.5 % vs 21.0 % MAPE, groups 1–5) but worse for bread (20.7 % vs 19.9 %), so the decision rule as written is not met. It also forecast too low in every group, mainly because the one trend (−4.4 %/year) extends a decline that stopped after 2015/16. The formal card 2 run (`/implement-experiment`) and the verdict follow.
+**Validation result (Annika's preparation run, same 1,841 rows):** card 2 was better together (17.5 % vs 21.0 % MAPE, groups 1–5) but worse for bread (20.7 % vs 19.9 %). It also forecast too low in every group, mainly because the one trend (−4.4 %/year) extends a decline that stopped after 2015/16.
 **Alternatives considered:** keeping card 8 with a fallback for the test year (rejected: no rolls sales there).
 **Decided by:** team (week-6 session, 2026-12-13), recorded by Annika
 
