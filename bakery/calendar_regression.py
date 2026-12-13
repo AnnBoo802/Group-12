@@ -72,15 +72,22 @@ def calendar_features(rows: pd.DataFrame, kiel_week: pd.DatetimeIndex,
 class CalendarRegression:
     """OLS on log(turnover). No separate intercept: the weekday × group columns carry each group's level."""
 
-    def __init__(self, kiel_week: pd.DatetimeIndex, holidays: pd.DatetimeIndex | None = None):
+    def __init__(self, kiel_week: pd.DatetimeIndex, holidays: pd.DatetimeIndex | None = None, extra=None):
+        """`extra`: optional function rows -> DataFrame of further inputs (used by later cards, e.g. card 9).
+        Without it, the model is exactly card 2."""
         self.kiel_week = kiel_week
         self.holidays = sh_holidays() if holidays is None else holidays
+        self.extra = extra
+
+    def _features(self, rows: pd.DataFrame) -> pd.DataFrame:
+        X = calendar_features(rows, self.kiel_week, self.holidays)
+        return X if self.extra is None else pd.concat([X, self.extra(rows)], axis=1)
 
     def fit(self, train: pd.DataFrame) -> "CalendarRegression":
         outside = ~train["Datum"].between(TRAIN_START, TRAIN_END)
         if outside.any():
             raise ValueError(f"fit() got {outside.sum()} rows outside the training years: the model may use training data only.")
-        X = calendar_features(train, self.kiel_week, self.holidays)
+        X = self._features(train)
         seen = X.columns[X.any()]                                     # combinations that occur in training
         month_cols = [c for c in seen if c.startswith("m_")]
         reference = {min(c for c in month_cols if c.startswith(f"m_g{g}_")) for g in train["Warengruppe"].unique()}
@@ -93,7 +100,7 @@ class CalendarRegression:
         return self
 
     def design(self, rows: pd.DataFrame) -> pd.DataFrame:
-        X = calendar_features(rows, self.kiel_week, self.holidays)
+        X = self._features(rows)
         unseen = [c for c in X if c.startswith(("wd_", "m_")) and c not in self.columns
                   and c not in self.reference_months and X[c].any()]
         if unseen:

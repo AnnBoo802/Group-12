@@ -14,6 +14,21 @@ One entry per run that counts. Never delete entries; mark superseded ones.
 **Commit:** <sha>
 -->
 
+## 2026-12-13: Card 9 Year-ago value, same month last year (Annika)
+**Change vs. previous best:** card 2's calendar regression **plus** one input: log of the same product group's average turnover in the same calendar month one year earlier, with a 0/1 flag where it is missing. Nothing else changes. Compared with card 2 (the card's base); card 1 stays the team's forecast.
+**Data / features:** `umsatzdaten_gekuerzt.csv`, `kiwo.csv`. Training 2013-07-01 – 2017-07-31 (7,493 rows; 1,830 without a year-ago value = the first training year), validation 1,841 rows (1 without a value: seasonal bread 2017-10-30). Code `bakery/year_ago.py` (+ an optional extra-input slot in `bakery/calendar_regression.py`, card 2 unchanged), notebook `3_Model/card9_year_ago.ipynb`, predictions `3_Model/predictions/card9_year_ago_validation.csv`.
+**Config / seed(s):** none (deterministic, OLS). Version and missing handling chosen by Annika before the run (DECISIONS.md, 2026-12-13).
+**Validation result:** MAPE groups 1–5 together **17.66 %** (card 2: 17.50 %, card 1: 21.03 %). Card 9 is 0.15 points worse than card 2.
+**By segment:**
+- MAPE per group (card 2 → card 9): bread 20.71 → 20.99, rolls 11.69 → 11.70, croissants 18.07 → 18.20, confectionery 23.33 → 23.60, cakes 13.72 → 13.80; seasonal bread 46.43 → 46.52.
+- Bias (card 9): bread −17.3 %, rolls −4.9 %, croissants −12.9 %, confectionery −12.7 %, cakes −7.7 % (each a little lower than card 2).
+- Year-ago coefficient b = −0.05 (last year 10 % higher → forecast 0.5 % lower). The missing flag acts as a first-year level; the trend becomes −5.3 %/year (card 2: −4.4 %).
+**Checks:** all passing (60). New in `checks/test_year_ago.py` (13), watched red first (5 failing because the output files did not exist): check 8 (M−1 guard) for every sales row and every Kaggle row; the guard refuses a too-recent version; one value against a hand-computed month average; same value for all days of a month (calendar month, not row shift); missing only in the first training year and on one seasonal-bread day; shuffled validation sales leave the coefficients unchanged; only the two new columns added to card 2; prediction file (card 1's IDs, matches the model, recorded MAPE); Kaggle file (template IDs and order, matches the training fit).
+**Kaggle:** `data/kaggle/submission_card9_year_ago.csv` (1,830 IDs, no missing year-ago value, gitignored). Not uploaded.
+**Limits:** one validation year; the coefficient rests on three training years with a year-ago value. The daily version (`lag_364`) was not tested.
+**Verdict:** forecast: **dropped** by the decision rule (0.15 points worse than card 2; the rule needs 0.5 better). Finding: open (`/review-results` not run).
+**Commit:** the commit that adds this entry.
+
 ## 2026-12-13: Card 2 Calendar regression (formal run)
 **Change vs. previous best:** model: seasonal baseline (card 1) → linear regression (OLS) on log(turnover). Same weekday × group and month × group pattern as card 1, plus one year trend, Schleswig-Holstein holiday flags (open, day before, day after) and Kiel Week × group. Design: Annika's choice, chosen by the team on 2026-12-13 (DECISIONS.md).
 **Data / features:** `umsatzdaten_gekuerzt.csv`, `kiwo.csv`. Training 2013-07-01 – 2017-07-31 (7,493 rows), validation 2017-08-01 – 2018-07-31 (1,841 rows, same IDs as card 1). 109 inputs (each group's January is the reference month). Holidays from fixed dates + Easter, 36 in the training years. Code `bakery/calendar_regression.py`, notebook `3_Model/card2_calendar_regression.ipynb`, predictions `3_Model/predictions/card2_calendar_regression_validation.csv`.

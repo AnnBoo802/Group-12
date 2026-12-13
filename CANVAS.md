@@ -146,7 +146,7 @@ Cards from the analysis plan (2026-12-06, approved by Annika for the team); one 
 | [6 Observed rain × season (H5), upper limit only](issues/06-observed-rain-upper-limit.md) | + observed weather | 2 | open (Prashant) |
 | [7 Published inflation (H6)](issues/07-published-inflation.md) | + inflation | 2 | open (Syed) |
 | [8 Rolls of M−1 for bread (H7)](issues/08-rolls-for-bread.md) | + rolls feature | 2 | dropped by the team (2026-12-13) |
-| [9 Year-ago value (optional)](issues/09-year-ago-level.md) | + lag 364 / last year's month | 2 | open (Annika) |
+| [9 Year-ago value (optional)](issues/09-year-ago-level.md) | + lag 364 / last year's month | 2 | run 2026-12-13 (Annika, same month last year): groups 1–5 17.66 % vs card 2 17.50 %. Forecast: dropped (rule needs 0.5 points better). Finding: open |
 
 **Kaggle public score of card 1:** 0.19990 (uploaded 2026-12-13; covers only part of the test year, not comparable with the validation MAPE).
 

@@ -11,6 +11,16 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-13: Card 9 version: same month last year, with a missing flag
+**Canvas block:** 5, 6, 9
+**Decision:**
+- **Version:** the average turnover of the same product group in the same calendar month one year earlier (not `lag_364`). Computed by calendar month, not by shifting rows.
+- **Missing values:** rows without a year-ago value (the first training year; one seasonal-bread day in validation) are kept. The input is set to 0 and a 0/1 column `year_ago_missing` is added.
+- Chosen before the run, as the card requires.
+**Reason:** a month average is smoother than a single day and is rarely missing; it reflects the current level, which card 2's trend misjudged. The missing flag keeps the training data the same as card 2, so only one thing changes.
+**Alternatives considered:** `lag_364` (matches the residual signal in the time-series notebook, but noisy and missing on closed days); dropping rows without a value (the model would learn from one year less than card 2).
+**Decided by:** Annika (2026-12-13)
+
 ## 2026-12-13: Overall MAPE decides whether a card is adopted
 **Canvas block:** 4, 9
 **Decision:**
