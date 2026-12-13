@@ -46,7 +46,7 @@ The Kaggle competition rules require every additional public data source to be n
 | Source | What we use it for | Variables created |
 |---|---|---|
 | **Consumer price index Germany** (Destatis, GENESIS table 61111-0002; via the open [Bundesbank time-series API](https://api.statistiken.bundesbank.de/rest/data/BBDP1/M.DE.N.VPI.C.A00000.I20.A?startPeriod=2012-01&endPeriod=2019-12&lang=en), series `BBDP1.M.DE.N.VPI.C.A00000.I20.A`, 2020 = 100). Licence: Datenlizenz Deutschland – Namensnennung 2.0 | Quarterly inflation (card 7) | `data/external/cpi_germany_monthly.csv` (`month`, `cpi_2020_100`) and `data/external/inflation_germany_quarterly.csv` (`quarter`, `cpi_2020_100`, `inflation_yoy_pct`, `available_from`), built by `0_DataPreparation/inflation_destatis.ipynb` |
-| **Public holidays Schleswig-Holstein**: not downloaded. Computed from the fixed holiday dates and the date of Easter (`dateutil.easter`); Reformation Day (31 Oct) in 2017 and from 2018 on | Holiday flags (cards 2 and 3) | `holiday_open`, `day_before_holiday`, `day_after_holiday` (`bakery/calendar_regression.py`) |
+| **Public holidays Schleswig-Holstein**: not downloaded. Computed from the fixed holiday dates and the date of Easter (`dateutil.easter`); Reformation Day (31 Oct) in 2017 and from 2018 on | Holiday flags (cards 2 and 3) | `holiday_open`, `day_before_holiday`, `day_after_holiday`; card 3: `holiday_open_g1` … `holiday_open_g5` instead of `holiday_open` (`bakery/calendar_regression.py`) |
 
 ## Setup
 

@@ -140,8 +140,8 @@ Cards from the analysis plan (2026-12-06, approved by Annika for the team); one 
 |---|---|---|---|
 | [1 Seasonal baseline, end to end](issues/01-seasonal-baseline-end-to-end.md) | reference | none | ✅ done 2026-12-08: validation run 2026-12-06 (team compared, same checks and score); Kaggle prediction file 2026-12-08 (local, gitignored). |
 | [2 Calendar regression (H1)](issues/02-calendar-regression.md) | model: linear regression on log(turnover), weekday × group, month × group, one year trend, holiday flags, Kiel Week × group | 1 | run 2026-12-13 (`3_Model/card2_calendar_regression.ipynb`): groups 1–5 17.50 % vs 21.03 %, bread 20.71 % vs 19.91 %. Forecast: rejected, card 1 stays the forecast (team). Finding: open (review not run) |
-| [3 Holiday flags (H2)](issues/03-holiday-flags.md) | ± holiday flags | 2 | open (Thomas) |
-| [4 Kiel Week (H3)](issues/04-kiel-week.md) | ± Kiel Week | 2 | open (Thomas) |
+| [3 Open-holiday flag per product group (H2)](issues/03-holiday-flags.md) | card 2 + open-holiday flag per group instead of one shared flag (+4 inputs) | 2 | run 2026-12-13 (Thomas, `3_Model/card3_open_holiday_by_group.ipynb`): holiday-related days 21.84 % vs card 2 26.28 %; groups 1–5 17.19 % vs 17.50 %. Forecast: adopted by the card's rule (linear model only; card 1 stays the forecast). Finding: accept |
+| [4 Kiel Week, removal test (H3)](issues/04-kiel-week.md) | card 2 − Kiel Week × group (−5 inputs) | 2 | run 2026-12-13 (Thomas, `3_Model/card4_kiel_week_removal.ipynb`): Kiel Week days 19.62 % with vs 24.40 % without; groups 1–5 17.50 % vs 17.55 %. Forecast: keep Kiel Week. Finding: accept |
 | [5 Typical weather (H4)](issues/05-typical-weather.md) | + typical weather | 2 | open (Prashant) |
 | [6 Observed rain × season (H5), upper limit only](issues/06-observed-rain-upper-limit.md) | + observed weather | 2 | open (Prashant) |
 | [7 Published inflation (H6)](issues/07-published-inflation.md) | + inflation | 2 | open (Syed) |
