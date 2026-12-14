@@ -20,6 +20,31 @@ Newest first. One entry per decision taken at a stop point.
 **Reason:** a month average is smoother than a single day and is rarely missing; it reflects the current level, which card 2's trend misjudged. The missing flag keeps the training data the same as card 2, so only one thing changes.
 **Alternatives considered:** `lag_364` (matches the residual signal in the time-series notebook, but noisy and missing on closed days); dropping rows without a value (the model would learn from one year less than card 2).
 **Decided by:** Annika (2026-12-13)
+## 2026-12-13: Cards 3 and 4 (Thomas): open-holiday flag per group, Kiel Week removal test
+**Canvas block:** 9
+**Decision (chosen before the runs):**
+- **Card 3** becomes an addition to card 2: the shared open-holiday flag `holiday_open` is replaced by one open-holiday flag per product group (+4 inputs). The flags for the day before and the day after a holiday stay shared, as in card 2.
+- **Card 4** becomes a removal test: card 2 without Kiel Week × product group (−5 inputs).
+- Both cards are judged against **card 2** by their own rule: at least 0.5 points better on the 21 holiday-related validation days (card 3) or on the 9 Kiel Week days (card 4), and not worse for groups 1–5 together. Card 1 is reported next to them. Whether a linear card replaces card 1 as the team's forecast is left to the team call.
+- Shared code: an option `open_holiday_by_group` in `bakery/calendar_regression.py`, off by default, so card 2 is unchanged. Card 4 needs no code change (the model gets an empty list of Kiel Week dates).
+**Reason:**
+- Card 2 already contains the holiday flags and Kiel Week × group, so the cards' original "with vs without" would only remove them. Splitting the open-holiday flag tests what H5 found: bread −45 %, rolls +65 % on open holidays, which one shared flag (+30 %) averages out.
+- Only the open-holiday flag is split, not the day before and the day after: 4 instead of about 14 more inputs, so less risk of fitting chance patterns (17 open holidays in the training years, 3 in the validation year).
+- Kiel Week × group already has one effect per group in card 2, so the useful test is whether it earns its place.
+**Alternatives considered:** card 3 as a removal test (card 2 without holiday flags); all three holiday flags per group (+14 inputs, higher overfitting risk).
+**Note:** the cards were assigned with the original wording (2026-12-13); the team confirms the changed design.
+**Decided by:** Thomas (2026-12-13)
+
+## 2026-12-13: Kaggle rules checked again: team limit 4, external sources named in the README
+**Canvas block:** 5, 6 (data and test year)
+**Decision:**
+- The Kaggle rules are summarised in [docs/kaggle-rules.md](docs/kaggle-rules.md), the team's reference for the competition.
+- **Correction:** the team limit is **4 members**, not 5 as written in "Kaggle test file stays out of the public repository" (2026-12-06). Our team of 4 is within the limit; nothing else changes.
+- Every additional public data source is named in the "Data" section of README.md, as the rules require. Added now: the consumer price index (card 7) and the computed Schleswig-Holstein holidays (cards 2 and 3).
+- The submission file keeps the column names of `sample_submission.csv` (`id`, `Umsatz`), although the example on the Overview tab writes `umsatz`; Kaggle scored card 1's file in this format.
+**Reason:** Thomas copied the Overview, Data and Rules tabs and compared them with the team's records; the rule on naming sources was not recorded yet.
+**Alternatives considered:** committing the copied page text (rejected: the repository is public and the text is Kaggle's; a summary with a link is enough).
+**Decided by:** Thomas (2026-12-13)
 
 ## 2026-12-13: Overall MAPE decides whether a card is adopted
 **Canvas block:** 4, 9

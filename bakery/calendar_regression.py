@@ -10,6 +10,10 @@ input is known in advance and exists for every Kaggle test ID (CANVAS block 6):
    (by calendar day, not by row)
 5. Kiel Week (0/1) × product group, from the course's kiwo.csv
 
+Option for card 3 (issues/03-holiday-flags.md): `open_holiday_by_group=True` replaces the shared
+flag `holiday_open` by one open-holiday flag per product group (`holiday_open_g1` … `_g6`). Off by default, so
+card 2 is unchanged.
+
 The model is fitted on the training years only; `fit` refuses any other row (as the baseline does).
 Forecasts are exp(log forecast), so they are always above 0.
 """
@@ -48,7 +52,8 @@ def load_kiel_week() -> pd.DatetimeIndex:
 
 
 def calendar_features(rows: pd.DataFrame, kiel_week: pd.DatetimeIndex,
-                      holidays: pd.DatetimeIndex | None = None) -> pd.DataFrame:
+                      holidays: pd.DatetimeIndex | None = None,
+                      open_holiday_by_group: bool = False) -> pd.DataFrame:
     """All calendar inputs for `rows` (columns Datum, Warengruppe), before the reference columns are dropped.
     Uses only the date and the product group: never turnover and never weather."""
     holidays = sh_holidays() if holidays is None else holidays
@@ -57,6 +62,10 @@ def calendar_features(rows: pd.DataFrame, kiel_week: pd.DatetimeIndex,
            "holiday_open": d.isin(holidays).astype(int),
            "day_before_holiday": (d + pd.Timedelta(days=1)).isin(holidays).astype(int),
            "day_after_holiday": (d - pd.Timedelta(days=1)).isin(holidays).astype(int)}
+    if open_holiday_by_group:                                         # card 3: one open-holiday effect per group
+        is_open = out.pop("holiday_open").astype(bool)
+        for group in range(1, 7):
+            out[f"holiday_open_g{group}"] = (is_open & (g == group)).astype(int)
     kw = d.isin(kiel_week)
     for group in range(1, 7):
         out[f"kiwo_g{group}"] = (kw & (g == group)).astype(int)
@@ -72,15 +81,18 @@ def calendar_features(rows: pd.DataFrame, kiel_week: pd.DatetimeIndex,
 class CalendarRegression:
     """OLS on log(turnover). No separate intercept: the weekday × group columns carry each group's level."""
 
-    def __init__(self, kiel_week: pd.DatetimeIndex, holidays: pd.DatetimeIndex | None = None, extra=None):
-        """`extra`: optional function rows -> DataFrame of further inputs (used by later cards, e.g. card 9).
-        Without it, the model is exactly card 2."""
+    def __init__(self, kiel_week: pd.DatetimeIndex, holidays: pd.DatetimeIndex | None = None,
+                 open_holiday_by_group: bool = False, extra=None):
+        """`open_holiday_by_group`: card 3's switch (one open-holiday flag per product group).
+        `extra`: optional function rows -> DataFrame of further inputs (card 9).
+        With both left at their defaults, the model is exactly card 2."""
         self.kiel_week = kiel_week
         self.holidays = sh_holidays() if holidays is None else holidays
+        self.open_holiday_by_group = open_holiday_by_group
         self.extra = extra
 
     def _features(self, rows: pd.DataFrame) -> pd.DataFrame:
-        X = calendar_features(rows, self.kiel_week, self.holidays)
+        X = calendar_features(rows, self.kiel_week, self.holidays, self.open_holiday_by_group)
         return X if self.extra is None else pd.concat([X, self.extra(rows)], axis=1)
 
     def fit(self, train: pd.DataFrame) -> "CalendarRegression":

@@ -27,6 +27,38 @@ One entry per run that counts. Never delete entries; mark superseded ones.
 **Kaggle:** `data/kaggle/submission_card9_year_ago.csv` (1,830 IDs, no missing year-ago value, gitignored). Not uploaded.
 **Limits:** one validation year; the coefficient rests on three training years with a year-ago value. The daily version (`lag_364`) was not tested.
 **Verdict:** forecast: **dropped** by the decision rule (0.15 points worse than card 2; the rule needs 0.5 better). Finding: open (`/review-results` not run).
+## 2026-12-13: Card 4 Kiel Week, removal test (Thomas)
+**Change vs. previous best:** card 2's calendar regression **without** Kiel Week × product group (5 inputs removed: `kiwo_g1` … `kiwo_g5`). Nothing else changes; no change to the shared code (the model gets an empty list of Kiel Week dates). Compared with card 2 (the card's base); card 1 stays the team's forecast.
+**Data / features:** `umsatzdaten_gekuerzt.csv`, `kiwo.csv`. Training 2013-07-01 – 2017-07-31 (7,493 rows; 36 Kiel Week days), validation 1,841 rows (one Kiel Week, 2018-06-16 – 06-24: 9 days, 45 rows in groups 1–5). 104 inputs (card 2: 109). Notebook `3_Model/card4_kiel_week_removal.ipynb`, predictions `3_Model/predictions/card4_kiel_week_removal_validation.csv`.
+**Config / seed(s):** none (deterministic, OLS). Design and decision rule chosen by Thomas before the run (DECISIONS.md, 2026-12-13).
+**Validation result:** on the 9 Kiel Week days (groups 1–5): with Kiel Week (card 2) **19.62 %**, without (card 4) **24.40 %**, card 1 19.35 %. Groups 1–5 together: with 17.50 %, without 17.55 % (card 1: 21.03 %).
+**By segment:**
+- Kiel Week MAPE per group (with → without): bread 25.89 → 30.64, rolls 8.83 → 17.10, croissants 15.04 → 27.99, confectionery 22.94 → 19.23 (better without), cakes 25.41 → 27.06.
+- Kiel Week effects in card 2 (training years, associations): croissants +26.8 %, rolls +22.4 %, confectionery +11.8 %, bread +10.0 %, cakes +8.3 %.
+- Whole year: MAPE per group changes by at most 0.2 points and bias by less than 0.1 points (bias −3 % to −17 % per group, as card 2).
+- Independent review: keeping Kiel Week is better on 8 of the 9 days; bootstrap over the days 3.1 to 6.3 points.
+**Checks:** all passing (71 checks: 59 passed, 12 skipped because the Kaggle files are not on this laptop). New in `checks/test_kiel_week_removal.py` (11): 9 official Kiel Week days in the validation year; 45 validation rows of groups 1–5 in Kiel Week; the model has card 2's columns minus exactly the 5 Kiel Week columns; fit refuses validation rows; shuffled validation sales leave the coefficients unchanged; prediction file (card 1's 1,841 IDs, none missing, all above 0, matches the model); forecasts change most in Kiel Week; recorded MAPE per group reproduces; Kaggle file (template IDs and order, matches the training fit; skipped without the Kaggle files).
+**Kaggle:** `data/kaggle/submission_card4_kiel_week_removal.csv` (1,830 IDs, gitignored). It has no Kiel Week effect in Kiel Week 2019 (45 test rows); if the team uploads a linear model, use one **with** Kiel Week.
+**Limits:** one Kiel Week in the validation year (single case); the bootstrap measures day-to-day noise within that week, not year-to-year variation. Confectionery is worse with Kiel Week. Card 1 is as good as card 2 on these days partly for the wrong reason: card 2's trend starts too low, card 1 too high.
+**Verdict:** forecast: **keep Kiel Week** by the card's rule (4.78 points better on the Kiel Week days, at least 0.5 needed; overall not worse). Card 2 stays as it is; card 1 stays the team's forecast. Finding: **accept** (Thomas, 2026-12-13; review found nothing blocking after the fixes).
+**Commit:** the commit that adds this entry.
+
+## 2026-12-13: Card 3 Open-holiday flag per product group (Thomas)
+**Change vs. previous best:** card 2's calendar regression with the shared open-holiday flag replaced by one open-holiday flag per product group (`holiday_open_g1` … `_g5`, +4 inputs; seasonal bread has no row on an open holiday). Day before and day after stay shared. Nothing else changes. Compared with card 2 (the card's base); card 1 stays the team's forecast.
+**Data / features:** `umsatzdaten_gekuerzt.csv`, `kiwo.csv`. Training 2013-07-01 – 2017-07-31 (7,493 rows; 17 open holidays), validation 1,841 rows (3 open holidays: 2017-10-03, 2018-04-02, 2018-05-10; 21 holiday-related days = 105 rows in groups 1–5). 113 inputs (card 2: 109). Code: option `open_holiday_by_group` in `bakery/calendar_regression.py` (off by default, card 2 unchanged); notebook `3_Model/card3_open_holiday_by_group.ipynb`, predictions `3_Model/predictions/card3_open_holiday_by_group_validation.csv`.
+**Config / seed(s):** none (deterministic, OLS). Design and decision rule chosen by Thomas before the run (DECISIONS.md, 2026-12-13).
+**Validation result:** holiday-related days (groups 1–5): **21.84 %** (card 2: 26.28 %, card 1: 27.52 %). Groups 1–5 together: **17.19 %** (card 2: 17.50 %, card 1: 21.03 %).
+**By segment:**
+- MAPE per group (card 2 → card 3): bread 20.71 → 19.26, rolls 11.69 → 11.63, croissants 18.07 → 17.94, confectionery 23.33 → 23.42 (worse), cakes 13.72 → 13.73; seasonal bread 46.43 → 46.43.
+- Open-holiday effects (training years, associations): bread −45.2 %, rolls +64.6 %, croissants +66.9 %, confectionery +81.2 %, cakes +33.7 % (card 2: +29.5 % for all groups).
+- The gain sits on the 3 open holidays (15 rows): MAPE 40.9 % → 11.9 %. Card 2 forecast 2 to 3.4 times the bread actually sold on these days. On the days before and after and on all other days the two cards differ by less than 0.5 points.
+- Confectionery is too high on all 3 open holidays (+15 % to +28 %); holiday-related MAPE 33.99 → 35.22.
+- Bias (card 3): bread −16.2 %, rolls −2.9 %, croissants −11.9 %, confectionery −12.2 %, cakes −6.2 %: card 2's trend is still in the model.
+- Independent review: bootstrap over days, 95 % interval for the holiday-related MAPE difference −9.8 to −0.4 points.
+**Checks:** all passing (71 checks: 59 passed, 12 skipped because the Kaggle files are not on this laptop). New in `checks/test_open_holiday_by_group.py` (14): with the option off the shared code gives card 2 exactly; the per-group flags add up to the shared flag; 4 more inputs than card 2; sample sizes (17 / 3 open holidays, 21 holiday-related validation days); fit refuses validation rows; shuffled validation sales leave the coefficients unchanged; prediction file (card 1's 1,841 IDs, none missing, all above 0, matches the model); forecasts change most on the open holidays; the gain sits on the open holidays (thresholds set after seeing the result: locks in the diagnosis, does not prove it); recorded MAPE per group reproduces; Kaggle file (template IDs and order, matches the training fit; skipped without the Kaggle files).
+**Kaggle:** `data/kaggle/submission_card3_open_holiday_by_group.csv` (1,830 IDs, gitignored). The test year has 4 open holidays (20 rows).
+**Limits:** the gain rests on 3 open holidays in one validation year; the per-group effects on 17 training days each. The review's interval (−9.8 to −0.4 points) does not rule out a gain below the 0.5-point minimum. Confectionery's effect looks too strong. Card 2's falling trend is unchanged, so every group is still forecast too low.
+**Verdict:** forecast: **adopted** by the card's rule (4.44 points better on the holiday-related days, at least 0.5 needed; overall 17.19 % not higher than 17.50 %). This concerns the linear model only; card 1 stays the team's forecast (team call). Finding: **accept** (Thomas, 2026-12-13; both reviews: accept).
 **Commit:** the commit that adds this entry.
 
 ## 2026-12-13: Card 2 Calendar regression (formal run)
