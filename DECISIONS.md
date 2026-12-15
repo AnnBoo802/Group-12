@@ -1,3 +1,4 @@
+
 # Decisions
 
 Newest first. One entry per decision taken at a stop point.
@@ -10,6 +11,18 @@ Newest first. One entry per decision taken at a stop point.
 **Alternatives considered:** <what else, and why not>
 **Decided by:** <names>
 -->
+
+## 2026-12-15: No end-of-month card: the training years show no drop at the end of the month
+**Canvas block:** 2, 9
+**Decision:** no experiment card for an end-of-month input. Only the finding is recorded.
+**Finding (exploration, training years 2013-07-01 – 2017-07-31 only; validation year not used):**
+- Method: each day compared with the usual turnover for its product group × weekday × month (card 1's table), so weekdays and seasons do not fake an effect. Holiday-related days (open, day before, day after) and 20 Dec – 2 Jan left out; 6,938 of 7,493 rows used.
+- Last 5 days of the month minus all other days, in points: bread +1.8, rolls +1.6, croissants +1.0, confectionery −0.7, cakes −0.7. Every 95 % interval of the last-5-days average overlaps the rest; no group 1–5 shows a drop of even 2 %.
+- Seasonal bread: +35 points in the last 5 days, but this is the season changing within the month (end of November +48 %, start of Advent; end of December −43 %), not an end-of-month effect.
+**Reason:** an input with no visible effect on the training years is very unlikely to reach the rule of at least 0.5 MAPE points better overall (DECISIONS.md, 2026-12-13). The finding itself answers the question for the operations manager: no end-of-month adjustment is needed.
+**Limits:** association on four training years only; the exploration script and chart are not in the repository.
+**Alternatives considered:** card 10 = card 2 + a "last 5 days of the month" flag per group, on its own branch (not chosen: no effect to exploit).
+**Decided by:** Annika (2026-12-15)
 
 ## 2026-12-13: Cards 3 and 4 (Thomas): open-holiday flag per group, Kiel Week removal test
 **Canvas block:** 9
