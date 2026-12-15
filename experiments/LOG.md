@@ -14,6 +14,23 @@ One entry per run that counts. Never delete entries; mark superseded ones.
 **Commit:** <sha>
 -->
 
+## 2026-12-15: Card 3 Kaggle score worse than card 1, diagnosis (Thomas)
+**What looked wrong:** Kaggle public score card 3 **0.24057** vs card 1 **0.19990** (both uploaded 2026-12-13), although card 3 was better on validation (groups 1–5: 17.19 % vs 21.03 %; all 6 groups, as Kaggle counts: 18.08 % vs 22.04 %).
+**Ruled out:** broken or stale file (uploaded file = fresh card 3 fit, max difference 3e-11; IDs, order, units fine); different metric (Kaggle uses the same MAPE); seasonal bread (card 3 better there too); open-holiday flags (20 of 1,830 test rows, at most ~1 point).
+**Tested, did not explain it alone:** one-year gap between training and evaluation, as in the Kaggle year. Card 3 still beats card 1 (groups 1–5): 18.23 vs 22.63 % (train to 2016-07, evaluate 2017-08 – 2018-07); 20.27 vs 25.71 % (train to 2015-07, evaluate 2016-08 – 2017-07).
+**Most likely cause: level bias from card 2's trend, not the holiday flags.** The trend (−4.4 %/year) puts card 3's test-year forecast ~17 % below card 1 in every group and month: on an average opening day, groups 1–5, card 3 forecasts ≈ 884 vs ≈ 1,001 actually sold in 2017/18 (−11.7 %); card 1 forecasts ≈ 1,061 (+6 %). Sales per opening day had been flat: 995 / 980 / 1,001 (2015/16 – 2017/18), and seem to have risen in the test year. Simulation: validation-year sales × 1.12–1.15 and card 3 shifted one more trend year gives card 1 ≈ 19.1 %, card 3 ≈ 23.3–24.6 %, close to both Kaggle scores.
+**Who is affected:** every model built on card 2 with its trend: cards 2, 3, 4 and the open cards 5, 6 (Prashant), 7 (Syed), 9 (Annika). Before a Kaggle upload, compare the file's average forecast per opening day (groups 1–5) with ≈ 1,001 (2017/18).
+**Why validation missed it:** the validation year directly follows training and had a flat level, so a wrong trend cost little there.
+**How to rerun** (shared code in `bakery/`, nothing else needed):
+- Card 3 = `CalendarRegression(load_kiel_week(), open_holiday_by_group=True).fit(train)`; card 1 = `baseline.fit(train)`. MAPE per row = |actual − forecast| / actual, averaged.
+- Test IDs: digits 1–6 = date (YYMMDD), digit 7 = product group.
+- Gap test: fit both on 2013-07-01 – 2016-07-31 (or – 2015-07-31), predict the year starting 13 months later.
+- Simulation: on the validation year, multiply actual `Umsatz` by k (0.95 – 1.20) and card 3's forecast by `exp(coef["trend_years"])` (= one more trend year); card 1 unchanged.
+- Level per opening day: sum of `Umsatz` (groups 1–5) / number of distinct dates; years run August – July.
+- Trend frozen (for the open question): clip `trend_years` of `model.design(rows)` at the end of training, then `exp(X @ model.coef)`; validation groups 1–5: 17.01 %.
+**Limits:** the public score covers only part of the test year; the simulation assumes one even sales rise across all groups.
+**Verdict:** Kaggle file of card 3 not better than card 1; card 1 stays the team's forecast (unchanged). Trend handling → team question (CANVAS, open questions). No permanent check added: a fixed limit would block legitimate models; raised as a team question instead.
+
 ## 2026-12-13: Card 4 Kiel Week, removal test (Thomas)
 **Change vs. previous best:** card 2's calendar regression **without** Kiel Week × product group (5 inputs removed: `kiwo_g1` … `kiwo_g5`). Nothing else changes; no change to the shared code (the model gets an empty list of Kiel Week dates). Compared with card 2 (the card's base); card 1 stays the team's forecast.
 **Data / features:** `umsatzdaten_gekuerzt.csv`, `kiwo.csv`. Training 2013-07-01 – 2017-07-31 (7,493 rows; 36 Kiel Week days), validation 1,841 rows (one Kiel Week, 2018-06-16 – 06-24: 9 days, 45 rows in groups 1–5). 104 inputs (card 2: 109). Notebook `3_Model/card4_kiel_week_removal.ipynb`, predictions `3_Model/predictions/card4_kiel_week_removal_validation.csv`.
@@ -44,6 +61,7 @@ One entry per run that counts. Never delete entries; mark superseded ones.
 - Independent review: bootstrap over days, 95 % interval for the holiday-related MAPE difference −9.8 to −0.4 points.
 **Checks:** all passing (71 checks: 59 passed, 12 skipped because the Kaggle files are not on this laptop). New in `checks/test_open_holiday_by_group.py` (14): with the option off the shared code gives card 2 exactly; the per-group flags add up to the shared flag; 4 more inputs than card 2; sample sizes (17 / 3 open holidays, 21 holiday-related validation days); fit refuses validation rows; shuffled validation sales leave the coefficients unchanged; prediction file (card 1's 1,841 IDs, none missing, all above 0, matches the model); forecasts change most on the open holidays; the gain sits on the open holidays (thresholds set after seeing the result: locks in the diagnosis, does not prove it); recorded MAPE per group reproduces; Kaggle file (template IDs and order, matches the training fit; skipped without the Kaggle files).
 **Kaggle:** `data/kaggle/submission_card3_open_holiday_by_group.csv` (1,830 IDs, gitignored). The test year has 4 open holidays (20 rows).
+**Kaggle (added 2026-12-15):** uploaded 2026-12-13, public score 0.24057, worse than card 1, see diagnosis 2026-12-15.
 **Limits:** the gain rests on 3 open holidays in one validation year; the per-group effects on 17 training days each. The review's interval (−9.8 to −0.4 points) does not rule out a gain below the 0.5-point minimum. Confectionery's effect looks too strong. Card 2's falling trend is unchanged, so every group is still forecast too low.
 **Verdict:** forecast: **adopted** by the card's rule (4.44 points better on the holiday-related days, at least 0.5 needed; overall 17.19 % not higher than 17.50 %). This concerns the linear model only; card 1 stays the team's forecast (team call). Finding: **accept** (Thomas, 2026-12-13; both reviews: accept).
 **Commit:** the commit that adds this entry.
