@@ -147,6 +147,7 @@ Cards from the analysis plan (2026-12-06, approved by Annika for the team); one 
 | [7 Published inflation (H6)](issues/07-published-inflation.md) | + inflation | 2 | open (Syed) |
 | [8 Rolls of M−1 for bread (H7)](issues/08-rolls-for-bread.md) | + rolls feature | 2 | dropped by the team (2026-12-13) |
 | [9 Year-ago value (optional)](issues/09-year-ago-level.md) | + lag 364 / last year's month | 2 | open (Annika) |
+| [10 Level fix](issues/10-level-fix.md) | card 3 with the trend replaced: A frozen, B published CPI, C recent level per group | 3 | run 2026-12-19 (Thomas, `3_Model/card10_level_fix.ipynb`): groups 1–5 A 17.01 %, B 17.45 %, C 16.97 % vs card 3 17.19 %. Forecast: rejected (best gain 0.23, 0.5 needed). Gap test A 17.76 % vs card 3 18.23 %; Kaggle-year level A −5 %, C −3 %, B −17 %, card 3 −11 % vs 2017/18. **Team choice (2026-12-19): A becomes the linear model** (after the result, DECISIONS.md); file `3_Model/predictions/card10_frozen_trend_validation.csv`. Kaggle: not uploaded yet. Finding: open |
 
 **Kaggle public scores:** card 1 0.19990, card 3 0.24057 (both 2026-12-13; part of the test year only). Card 3 is worse despite better validation: level bias from card 2's trend, see LOG 2026-12-15.
 
