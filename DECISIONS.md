@@ -12,6 +12,50 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-19: Card 12 base network: fixed Normalization layer instead of BatchNormalization
+**Canvas block:** 9
+**Decision:** the base network's first layer is a `Normalization()` layer adapted once on the training rows (fixed mean and standard deviation per input) instead of the course's `BatchNormalization()`. All other settings of the course's reference network stay. The lever cards start from this network.
+**Reason:** debug attempt 1 (runs 1–6 of 15): with BatchNormalization the trained network's error on its own training rows was 0.11 in training mode but 0.84 in forecasting mode, and its validation MAPE was 26.6 % or worse (card 1: 21.03 %). Our inputs are sparse 0/1 columns, so the statistics of a batch of 32 rows differ strongly from the long-run statistics used for forecasting. A fixed normalisation normalises the inputs the same way in training and forecasting.
+**Note:** decided after seeing the debug result; the card's decision rule is unchanged. Attempt 1 is kept as evidence (`3_Model/card-12-network-base/card12_attempt1_batchnorm.ipynb`, `runs_attempt1_batchnorm.csv`); its 6 runs count against the card's budget of 15.
+**Alternatives considered:** BatchNormalization with larger batches (only reduces the problem; batch size is lever 2); keep BatchNormalization (base worse than card 1, unusable for the lever cards).
+**Decided by:** Thomas (2026-12-19)
+
+## 2026-12-19: Debug step 3 (starting loss): "small factor" defined as below 5
+**Canvas block:** 9
+**Decision:** for our network cards (card 12 and the lever cards built on it; mean squared error on a standardised target), debug step 3 passes if the starting loss of the untrained network is **between 0.5 and 5** for every seed. Expected value: about 1.
+**Where the course leaves it open:** the course's debug-training guide says "for mean squared error on standardised targets about 1 [...] *Pass:* within a small factor of the expected value", without a number.
+**How the limit came about:**
+1. *Expected value:* the untrained network forecasts roughly 0, and the standardised target has mean 0 and standard deviation 1, so the starting loss is about 1 (on card 12's 7,493 training rows: exactly 1.0 for a forecast of 0).
+2. *What step 3 should catch:* a target that was not scaled at all. Computed on card 12's training rows (mean 209.3 €, standard deviation 147.8 €): sales in euros not standardised → starting loss about **65,656**; log sales not standardised → about **26.6**. Both are far above 5.
+3. *What our network legitimately produces:* the fixed Normalization layer turns a rare 0/1 input's 1 into a large value (up to 25), so the untrained network's first guesses swing more. Starting losses: seed 0 **3.23**, seed 1 1.33, seed 2 1.30.
+4. *Choice:* 5 is about five times the expected value, still "a small factor", leaves room for the swing in point 3, and is far below the errors in point 2. The lower bound 0.5 catches a loss that is suspiciously small before training (e.g. the target leaking into the inputs).
+**Honest note:** the first limit (below 2, chosen by the agent when writing the notebook) was raised to 5 **after** seed 0 failed it (runs 7–8), and before any final run; the decision rule for the verdict is not affected. The limit does **not** catch every scaling error: a target divided by its standard deviation without subtracting the mean would start at about 3.0, inside the limit. That error is covered by debug step 2 (a batch next to its labels) and by the check on the target scaling in `checks/test_network_base.py`, not by step 3.
+**Alternatives considered:** below 2 (fails our network for an understood, harmless reason); below 10 (still far below the errors in point 2, but further from "small"); no number (not checkable).
+**Decided by:** Thomas (2026-12-19)
+
+## 2026-12-19: Card 12 finding accepted
+**Canvas block:** 9
+**Decision:** card 12's finding is **accepted**: the base network (fixed Normalization, 2 × 16 ReLU, euros target, card 10 A's inputs) gives 18.19 % on validation groups 1–5 (seeds 18.06 / 18.11 / 18.41, spread 0.36), not better than card 10 A (17.01 %). Card 10 A stays the best model; card 12 is the base for the lever cards.
+**Reason:** `/review-results` with two independent reviewers: no blocking finding on validity, every number reproduces; the one blocking finding on the question axis (a sentence in the notebook about where the debugging changes are recorded) is fixed. Both recommended accept.
+**Still open for the team:** confirm the fixed Normalization base before the first lever card runs; decide when a lever card counts as better than the base (0.5-point minimum gain, or more than the seed spread; whether to report the bootstrap interval next to it).
+**Decided by:** Thomas (2026-12-19)
+
+## 2026-12-19: Network tuning: base card, levers per member, compute budget
+**Canvas block:** 9
+**Decision:**
+- **Base card first (option B):** before any tuning card, card 12 trains the course's reference network (BatchNormalization first — replaced by a fixed Normalization layer, see the entry above —, 2 × 16 neurons ReLU, one linear output, MSE, Adam, batch size 32, at most 300 epochs, early stopping on the validation loss with patience 20 and the best weights kept, sales standardised with the training mean and standard deviation) on card 10 A's inputs, with seeds 0, 1, 2. All lever cards change **one setting** from this base and compare with it. Built by **Thomas**.
+- **Levers, one per member** (course week 7, most important first):
+  1. inputs (which features, how they are normalised): *Prashant or Annika, to be decided*
+  2. learning rate, batch size and epochs: **Thomas**
+  3. size (layers, neurons): **Aqib**
+  4. regularisation (dropout, L2, early stopping; start with Dropout(0.2) or L2 0.001): *Prashant or Annika, to be decided*
+- **Compute budget:** **15 runs per member** for the lever cards. A run is one training from start to stop; debug runs and seed repeats count, failed runs too. The base card has its own budget of 15 runs (not counted against Thomas's lever card). Every run is logged in the card's run log; stop when the budget is spent and report the best result within it.
+- **Search:** one setting at a time, a few values fixed on the card before the first run (e.g. learning rate in steps of ten: 0.01, 0.001, 0.0001), each value with seeds 0, 1, 2. The base card's three seeds count as each lever's current value.
+- **Folders:** each network card gets its own folder in `3_Model/` (e.g. `3_Model/card-12-network-base/`) with its notebook, its own code and its run log; a card never imports code from another card's folder (shared pipeline code in `bakery/` is allowed). Kaggle files stay in `data/kaggle/` (gitignored, DECISIONS.md 2026-12-06).
+**Reason:** course week 7 (network card, levers, budget); option B so that every lever card starts from the same known network.
+**Alternatives considered:** card 11 as the base (option A): already debugged, but not the course's reference network (64/32, no BatchNormalization, log target).
+**Decided by:** Thomas, with the team's lever choices of Aqib and Thomas (2026-12-19); Prashant and Annika still choose between inputs and regularisation.
+
 ## 2026-12-19: Card 11 neural network: forecast rejected, finding accepted; card 10 A stays the best model
 **Canvas block:** 9, 10
 **Decision:** the neural network of card 11 (dense 64 → 32 → 1 on card 10 A's 113 inputs; seeds 0, 1, 2; learning rate 0.0003; early stopping with patience 10, at most 200 epochs) is **not adopted**: the average validation MAPE of the three seeds (groups 1–5) is 16.75 %, above the threshold of 16.51 % fixed before the run. Card 10 A (17.01 %) stays the best model. The finding is **accepted**. The Kaggle file of the network is written locally and **not uploaded**.
