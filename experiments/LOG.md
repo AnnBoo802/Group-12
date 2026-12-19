@@ -14,6 +14,37 @@ One entry per run that counts. Never delete entries; mark superseded ones.
 **Commit:** <sha>
 -->
 
+## 2026-12-19: Card 12 Base network for the tuning cards (Thomas)
+**Change vs. previous best:** model only: the course's reference network (normalisation layer → Dense 16 ReLU → Dense 16 ReLU → Dense 1, Adam lr 0.001, batch 32, mean squared error on standardised sales **in euros**) on exactly card 10 A's 113 inputs. Purpose: a debugged common base for the four lever cards (DECISIONS.md 2026-12-19, option B). Compared with card 10 A (best model) and card 1.
+**Data / features:** `umsatzdaten_gekuerzt.csv`, `kiwo.csv`. Training 2013-07-01 – 2017-07-31 (7,493 rows), validation 1,841 rows. Card folder `3_Model/card-12-network-base/`: `network_base.py` (inputs, target scaling on training rows only, seed, model), notebook `card12_network_base.ipynb` (attempt 1: `card12_attempt1_batchnorm.ipynb`), predictions `card12_validation.csv` (one column per seed and their average), run log `runs.csv` (every run, every epoch).
+**Config / seed(s):** seeds **0, 1, 2** (Python, NumPy, TensorFlow; deterministic operations). Early stopping on the validation loss, patience 20, best weights restored, at most 300 epochs. Compute budget 15 runs, all used (1–6 attempt 1, 7–8 interrupted, 9–12 debug, 13–15 final). TensorFlow 2.21.0 in a temporary x64 environment (local only; `.venv`, `pyproject.toml`, `uv.lock` unchanged).
+**Change during debugging (before any final run):** attempt 1 with the course's `BatchNormalization` failed step 6: best validation MAPE 26.61 % (epoch 2), then up to 32 %. Diagnosis (run 6): error on its own training rows 0.11 in training mode but 0.84 in forecasting mode, because batch statistics of the sparse 0/1 inputs differ from the long-run ones. Replaced by a fixed `Normalization` layer adapted once on the training rows (Thomas; DECISIONS.md). Runs 7–8 stopped at step 3 (starting loss 3.23 with seed 0 > threshold 2; rare 0/1 inputs become values up to 25); network kept, threshold set to < 5 with this reason ("small factor" defined in DECISIONS.md), run log now written after every run (Thomas).
+**Debug sequence (redone, all passed):** (1) same seed → same curve; (2) batch matches dates and labels; (3) starting loss 3.23 / 1.33 / 1.30 (seeds 0 / 1 / 2); (4) card 1 21.03 %, card 10 A 17.01 %; (5) 32 rows: loss 2.73 → 0.0; (6) 300 epochs: training loss 0.121 → 0.103, validation loss lowest at epoch 17 (0.114), 0.125 at epoch 300, best MAPE 18.02 % (epoch 12). **Regime: mild overfitting.**
+**Validation result:** groups 1–5, average of the three seeds' MAPE: **18.19 %** (seed 0: 18.06, seed 1: 18.11, seed 2: 18.41; best epochs 17, 30, 9; spread 0.36). Card 10 A 17.01 %, card 11 16.75 %, card 1 21.03 %.
+**By segment:**
+
+| Validation MAPE % | Bread | Rolls | Croissants | Confectionery | Cakes | Groups 1–5 | Seasonal bread |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Card 1 | 19.91 | 18.87 | 21.03 | 25.66 | 19.68 | 21.03 | 54.31 |
+| Card 10 A | 18.53 | 11.89 | 17.51 | 23.53 | 13.62 | 17.01 | 46.68 |
+| Card 11 | 18.33 | 11.25 | 17.44 | 22.40 | 14.33 | 16.75 | 53.80 |
+| Seed 0 | 19.69 | 11.15 | 18.64 | 25.21 | 15.58 | 18.06 | 59.64 |
+| Seed 1 | 20.81 | 11.10 | 18.98 | 25.03 | 14.62 | 18.11 | 57.67 |
+| Seed 2 | 21.68 | 12.17 | 19.40 | 23.67 | 15.14 | 18.41 | 60.01 |
+| **Card 12, average of 3 seeds** | 20.73 | 11.47 | 19.01 | 24.64 | 15.11 | **18.19** | 59.11 |
+| Seed spread | 1.98 | 1.07 | 0.76 | 1.55 | 0.97 | 0.36 | 2.34 |
+
+Only rolls are better than card 10 A (11.47 vs 11.89), by less than their seed spread (1.07). Not part of the rule: the averaged forecast of the three seeds gives 17.11 %.
+**Checks:** all passing (117 with TensorFlow; 114 + 3 skipped without). New in `checks/test_network_base.py`: no imports from other card folders; inputs = card 10 A's design; target scaling on training rows only; validation turnover does not change the inputs; layers Normalization / 16 / 16 / 1 with fixed normalisation; same seed → same start weights; run log within budget; final runs follow the stopping rule; prediction file; recorded MAPE per seed reproduces; known limit pinned; Kaggle file format.
+**Kaggle:** `data/kaggle/submission_card12_network_base.csv` (average of the three seeds, 1,830 IDs, gitignored), 949 per opening day for groups 1–5. Not uploaded.
+**Limits:** the network adds effects in euros and can forecast **below 0 €**: validation ID 1710306 (seasonal bread, 2017-10-30, actual 64.6 €, average forecast −46.6 €) and Kaggle ID 1810031 (bread, 2018-10-03, −12.3 €); no effect on groups 1–5 (seasonal bread row), ≈ 1.3 points for seasonal bread alone, ≈ 0.04 points over all rows. Kept unclipped (Thomas, option A), so the base stays as debugged; a log target is a candidate for the inputs lever. Stopping epoch chosen on the validation year, so 18.19 % is slightly optimistic (lowest possible MAPE per seed 0.04–0.27 points lower). One validation year; seeds show the spread from the random start only.
+**Review (`/review-results`, 2026-12-19, two independent reviewers):**
+- Validity: no blocking finding. Same 1,841 rows and IDs as cards 1 and 10 A; actual sales match the raw data; every reported number reproduces; no leakage (inputs known in advance, Normalization layer and target scaling fitted on training rows only). Bootstrap over validation days (5,000 resamples): card 12 minus card 10 A +1.18 points, 95 % interval +0.68 to +1.66; averaged forecast minus card 10 A +0.10 [−0.38, +0.58]. Per month no single month drives the result. Both debugging changes were made before the final runs and have a diagnosed reason. Fixed: the recorded-MAPE check now scores against the raw sales; the effect of the negative forecast is stated per measure.
+- Question: rule applied as written; "mild overfitting" supported; numbers consistent across card, log, canvas and notebook. Blocking: the notebook claimed both debugging changes were in DECISIONS.md, but the starting-loss threshold change was only on the card → sentence corrected. Fixed: leftover "BatchNormalization" wording in canvas, card and DECISIONS; limits completed in card and notebook. Open for the team: confirm the fixed Normalization base, and the rule for when a lever card beats the base (0.5-point minimum gain or more than the seed spread; reporting the bootstrap interval).
+- Both recommend: **accept**.
+**Verdict:** forecast **not better than card 10 A** by the card's rule (18.19 % > 16.51 %, 1.18 points worse); card 10 A stays the best model. As decided in advance, card 12 is the **base for the lever cards: 18.19 %, seed spread 0.36 points**. Finding: **accept** (Thomas, 2026-12-19; both reviewers recommended accept; DECISIONS.md).
+**Commit:** the commit that adds this entry.
+
 ## 2026-12-19: Kaggle public scores of all submissions so far
 Copied from the team's Kaggle submissions page on 2026-12-19 (public score, MAPE as a fraction; lower is better).
 
