@@ -14,9 +14,20 @@ Option for card 3 (issues/03-holiday-flags.md): `open_holiday_by_group=True` rep
 flag `holiday_open` by one open-holiday flag per product group (`holiday_open_g1` … `_g6`). Off by default, so
 card 2 is unchanged.
 
+Options for card 10 (issues/10-level-fix.md), the level fix. `trend` replaces input 3:
+- "linear" (default): the year trend as in cards 2 and 3, unchanged;
+- "frozen": the same fit, but for days after the last training day the trend stays at its last value;
+- "cpi": log of the consumer price index of the latest quarter published before the planning day
+  (data/external/inflation_germany_quarterly.csv, `available_from` ≤ 1st of month M for a day in M+1);
+- "none": no trend input.
+`recent_level=True` adds one level correction per product group: the average log error of the fit on
+the last year of its own training rows. Off by default.
+
 The model is fitted on the training years only; `fit` refuses any other row (as the baseline does).
 Forecasts are exp(log forecast), so they are always above 0.
 """
+
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -26,6 +37,33 @@ from bakery.data import BASE_URL, TRAIN_END, TRAIN_START
 
 TREND_ORIGIN = TRAIN_START
 HOLIDAY_FLAGS = ["holiday_open", "day_before_holiday", "day_after_holiday"]
+TRENDS = ("linear", "frozen", "cpi", "none")
+CPI_FILE = Path(__file__).resolve().parents[1] / "data" / "external" / "inflation_germany_quarterly.csv"
+
+
+def planning_day(dates: pd.Series) -> pd.Series:
+    """Planning day of each forecast day (CANVAS block 6): a day in month M+1 is planned on the 1st of month M."""
+    return (dates.dt.to_period("M") - 1).dt.to_timestamp()
+
+
+def load_cpi_quarters() -> pd.DataFrame:
+    """Quarterly CPI (2020 = 100) with the day each quarter's value was published (`available_from`)."""
+    cpi = pd.read_csv(CPI_FILE, parse_dates=["available_from"])
+    return cpi[["quarter", "cpi_2020_100", "available_from"]].sort_values("available_from")
+
+
+def published_cpi(dates: pd.Series, cpi: pd.DataFrame | None = None) -> pd.DataFrame:
+    """For each date: the latest CPI quarter with `available_from` ≤ its planning day (no later information).
+    Returns columns planning_day, quarter, cpi_2020_100, available_from with the index of `dates`."""
+    cpi = load_cpi_quarters() if cpi is None else cpi
+    left = pd.DataFrame({"planning_day": planning_day(dates).astype("datetime64[ns]"), "_row": np.arange(len(dates))})
+    right = cpi.assign(available_from=cpi["available_from"].astype("datetime64[ns]"))
+    out = pd.merge_asof(left.sort_values("planning_day"), right,
+                        left_on="planning_day", right_on="available_from", direction="backward")
+    out = out.sort_values("_row").drop(columns="_row")
+    if out["cpi_2020_100"].isna().any():
+        raise ValueError("no CPI quarter published before the planning day for some rows")
+    return out.set_axis(dates.index)
 
 
 def sh_holidays(first_year: int = 2012, last_year: int = 2020) -> pd.DatetimeIndex:
@@ -53,13 +91,20 @@ def load_kiel_week() -> pd.DatetimeIndex:
 
 def calendar_features(rows: pd.DataFrame, kiel_week: pd.DatetimeIndex,
                       holidays: pd.DatetimeIndex | None = None,
-                      open_holiday_by_group: bool = False) -> pd.DataFrame:
+                      open_holiday_by_group: bool = False, trend: str = "linear") -> pd.DataFrame:
     """All calendar inputs for `rows` (columns Datum, Warengruppe), before the reference columns are dropped.
-    Uses only the date and the product group: never turnover and never weather."""
+    Uses only the date and the product group (and, for trend="cpi", the CPI published before the planning
+    day): never turnover and never weather."""
+    if trend not in TRENDS:
+        raise ValueError(f"trend must be one of {TRENDS}, got {trend!r}")
     holidays = sh_holidays() if holidays is None else holidays
     d, g = rows["Datum"], rows["Warengruppe"]
-    out = {"trend_years": (d - TREND_ORIGIN).dt.days / 365.25,
-           "holiday_open": d.isin(holidays).astype(int),
+    out = {}
+    if trend in ("linear", "frozen"):
+        out["trend_years"] = (d - TREND_ORIGIN).dt.days / 365.25
+    elif trend == "cpi":
+        out["log_cpi"] = np.log(published_cpi(d)["cpi_2020_100"])
+    out |= {"holiday_open": d.isin(holidays).astype(int),
            "day_before_holiday": (d + pd.Timedelta(days=1)).isin(holidays).astype(int),
            "day_after_holiday": (d - pd.Timedelta(days=1)).isin(holidays).astype(int)}
     if open_holiday_by_group:                                         # card 3: one open-holiday effect per group
@@ -82,16 +127,25 @@ class CalendarRegression:
     """OLS on log(turnover). No separate intercept: the weekday × group columns carry each group's level."""
 
     def __init__(self, kiel_week: pd.DatetimeIndex, holidays: pd.DatetimeIndex | None = None,
-                 open_holiday_by_group: bool = False):
+                 open_holiday_by_group: bool = False, trend: str = "linear", recent_level: bool = False):
+        if trend not in TRENDS:
+            raise ValueError(f"trend must be one of {TRENDS}, got {trend!r}")
         self.kiel_week = kiel_week
         self.holidays = sh_holidays() if holidays is None else holidays
         self.open_holiday_by_group = open_holiday_by_group
+        self.trend = trend
+        self.recent_level = recent_level
+
+    def _features(self, rows: pd.DataFrame) -> pd.DataFrame:
+        return calendar_features(rows, self.kiel_week, self.holidays, self.open_holiday_by_group, self.trend)
 
     def fit(self, train: pd.DataFrame) -> "CalendarRegression":
         outside = ~train["Datum"].between(TRAIN_START, TRAIN_END)
         if outside.any():
             raise ValueError(f"fit() got {outside.sum()} rows outside the training years: the model may use training data only.")
-        X = calendar_features(train, self.kiel_week, self.holidays, self.open_holiday_by_group)
+        self.last_training_day = train["Datum"].max()
+        self.last_trend_years = (self.last_training_day - TREND_ORIGIN).days / 365.25
+        X = self._features(train)
         seen = X.columns[X.any()]                                     # combinations that occur in training
         month_cols = [c for c in seen if c.startswith("m_")]
         reference = {min(c for c in month_cols if c.startswith(f"m_g{g}_")) for g in train["Warengruppe"].unique()}
@@ -101,19 +155,30 @@ class CalendarRegression:
         assert np.linalg.matrix_rank(A) == A.shape[1], "inputs are collinear"
         coef, *_ = np.linalg.lstsq(A, np.log(train["Umsatz"].to_numpy(float)), rcond=None)
         self.coef = pd.Series(coef, index=self.columns)
+        self.level_offset = pd.Series(0.0, index=sorted(train["Warengruppe"].unique()))
+        if self.recent_level:                       # card 10 C: average log error on the last training year
+            recent = train[train["Datum"] > self.last_training_day - pd.DateOffset(years=1)]
+            error = np.log(recent["Umsatz"]) - self.design(recent) @ self.coef
+            self.recent_year = (recent["Datum"].min(), recent["Datum"].max())
+            self.level_offset = error.groupby(recent["Warengruppe"]).mean().reindex(self.level_offset.index, fill_value=0.0)
         return self
 
     def design(self, rows: pd.DataFrame) -> pd.DataFrame:
-        X = calendar_features(rows, self.kiel_week, self.holidays, self.open_holiday_by_group)
+        X = self._features(rows)
         unseen = [c for c in X if c.startswith(("wd_", "m_")) and c not in self.columns
                   and c not in self.reference_months and X[c].any()]
         if unseen:
             raise ValueError(f"combinations not seen in training: {unseen}")
+        if self.trend == "frozen":                  # card 10 A: trend held at its value on the last training day
+            X["trend_years"] = X["trend_years"].clip(upper=self.last_trend_years)
         return X[self.columns]
 
     def predict(self, rows: pd.DataFrame) -> pd.Series:
         """Forecast in turnover units (exp of the log forecast), same index as `rows`."""
-        return np.exp(self.design(rows) @ self.coef).rename("prediction")
+        log_forecast = self.design(rows) @ self.coef
+        if self.recent_level:
+            log_forecast = log_forecast + rows["Warengruppe"].map(self.level_offset).fillna(0.0)
+        return np.exp(log_forecast).rename("prediction")
 
     def effect_pct(self, column: str) -> float:
         """Effect of a 0/1 input in % of turnover, all else equal: (e^b − 1) × 100."""
