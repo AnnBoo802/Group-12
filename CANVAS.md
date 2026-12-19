@@ -140,7 +140,7 @@ Cards from the analysis plan (2026-12-06, approved by Annika for the team); one 
 |---|---|---|---|
 | [1 Seasonal baseline, end to end](issues/01-seasonal-baseline-end-to-end.md) | reference | none | ✅ done 2026-12-08: validation run 2026-12-06 (team compared, same checks and score); Kaggle prediction file 2026-12-08 (local, gitignored). |
 | [2 Calendar regression (H1)](issues/02-calendar-regression.md) | model: linear regression on log(turnover), weekday × group, month × group, one year trend, holiday flags, Kiel Week × group | 1 | run 2026-12-13 (`3_Model/card2_calendar_regression.ipynb`): groups 1–5 17.50 % vs 21.03 %, bread 20.71 % vs 19.91 %. Forecast: rejected, card 1 stays the forecast (team). Finding: open (review not run) |
-| [3 Open-holiday flag per product group (H2)](issues/03-holiday-flags.md) | card 2 + open-holiday flag per group instead of one shared flag (+4 inputs) | 2 | run 2026-12-13 (Thomas, `3_Model/card3_open_holiday_by_group.ipynb`): holiday-related days 21.84 % vs card 2 26.28 %; groups 1–5 17.19 % vs 17.50 %. Forecast: adopted by the card's rule (linear model only; card 1 stays the forecast). Finding: accept. Kaggle 0.24057 (worse than card 1, trend, see LOG 2026-12-15). |
+| [3 Open-holiday flag per product group (H2)](issues/03-holiday-flags.md) | card 2 + open-holiday flag per group instead of one shared flag (+4 inputs) | 2 | run 2026-12-13 (Thomas, `3_Model/card3_open_holiday_by_group.ipynb`): holiday-related days 21.84 % vs card 2 26.28 %; groups 1–5 17.19 % vs 17.50 %. Forecast: adopted by the card's rule (linear model only; card 1 stays the forecast). Finding: accept. Kaggle 0.23969 (worse than card 1, trend, see LOG 2026-12-15). |
 | [4 Kiel Week, removal test (H3)](issues/04-kiel-week.md) | card 2 − Kiel Week × group (−5 inputs) | 2 | run 2026-12-13 (Thomas, `3_Model/card4_kiel_week_removal.ipynb`): Kiel Week days 19.62 % with vs 24.40 % without; groups 1–5 17.50 % vs 17.55 %. Forecast: keep Kiel Week. Finding: accept |
 | [5 Typical weather (H4)](issues/05-typical-weather.md) | + typical weather | 2 | open (Prashant) |
 | [6 Observed rain × season (H5), upper limit only](issues/06-observed-rain-upper-limit.md) | + observed weather | 2 | open (Prashant) |
@@ -164,7 +164,7 @@ Cards from the analysis plan (2026-12-06, approved by Annika for the team); one 
 | 10 C Recent level | 17.70 | 11.98 | 17.89 | 23.51 | 13.76 | **16.97** | 53.30 |
 | 11 Neural network (average of seeds 0, 1, 2) | 18.33 | 11.25 | 17.44 | 22.40 | 14.33 | **16.75** | 53.80 |
 
-**Kaggle public scores:** card 1 0.19990, card 3 0.24057 (both 2026-12-13; part of the test year only). Card 3 is worse despite better validation: level bias from card 2's trend, see LOG 2026-12-15.
+**Kaggle public scores:** card 1 0.19990, card 3 0.23969 (both 2026-12-13; part of the test year only). Card 3 is worse despite better validation: level bias from card 2's trend, see LOG 2026-12-15.
 
 **Best so far = the bar to beat:** seasonal baseline ([2_BaselineModel/seasonal_baseline.ipynb](2_BaselineModel/seasonal_baseline.ipynb)), validation MAPE bread 19.9 %, rolls 18.9 %, croissants 21.0 %, confectionery 25.7 %, cakes 19.7 % (groups 1–5 together 21.0 %); seasonal bread 54.3 % (reported separately). Bias: rolls +10.6 %, cakes +7.9 % too high (each in 11 of 12 months); bread −3.8 %.
 
@@ -197,7 +197,7 @@ The decision-rule thresholds in cards 2–9 come from the analysis plan, where t
   - add a second reference built on the most recent training year;
   - change the baseline definition.
   *Team decides (block 4) before card 2 is judged.* Sources: [annika-time-series.ipynb](1_DatasetCharacteristics/annika-time-series.ipynb) chapter 8, [seasonal_baseline.ipynb](2_BaselineModel/seasonal_baseline.ipynb).
-  - **Warning for cards built on card 2 (5, 6, 7, 9):** its trend (−4.4 %/year) pulls the Kaggle-year forecast too low; card 3 scored 0.24057 vs card 1's 0.19990 (LOG 2026-12-15). Before uploading, compare the file's average per opening day (groups 1–5) with ≈ 1,001 (2017/18). Options: trend frozen at end of training (validation 17.01 %), no trend, or a recent-level reference. *Team decides.*
+  - **Warning for cards built on card 2 (5, 6, 7, 9):** its trend (−4.4 %/year) pulls the Kaggle-year forecast too low; card 3 scored 0.23969 vs card 1's 0.19990 (LOG 2026-12-15). Before uploading, compare the file's average per opening day (groups 1–5) with ≈ 1,001 (2017/18). Options: trend frozen at end of training (validation 17.01 %), no trend, or a recent-level reference. *Team decides.*
 
 ## Decision log
 See `DECISIONS.md`.
