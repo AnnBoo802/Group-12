@@ -148,6 +148,21 @@ Cards from the analysis plan (2026-12-06, approved by Annika for the team); one 
 | [8 Rolls of M−1 for bread (H7)](issues/08-rolls-for-bread.md) | + rolls feature | 2 | dropped by the team (2026-12-13) |
 | [9 Year-ago value (optional)](issues/09-year-ago-level.md) | + lag 364 / last year's month | 2 | open (Annika) |
 | [10 Level fix](issues/10-level-fix.md) | card 3 with the trend replaced: A frozen, B published CPI, C recent level per group | 3 | run 2026-12-19 (Thomas, `3_Model/card10_level_fix.ipynb`): groups 1–5 A 17.01 %, B 17.45 %, C 16.97 % vs card 3 17.19 %. Forecast: rejected (best gain 0.23, 0.5 needed). Gap test A 17.76 % vs card 3 18.23 %; Kaggle-year level A −5 %, C −3 %, B −17 %, card 3 −11 % vs 2017/18. **Team choice (2026-12-19): A becomes the linear model** (after the result, DECISIONS.md); file `3_Model/predictions/card10_frozen_trend_validation.csv`. Kaggle: not uploaded yet. Finding: open |
+| [11 Neural network](issues/11-neural-network.md) | model: dense network 64 → 32 → 1 on card 10 A's 113 inputs, seeds 0, 1, 2, early stopping | 10 | run 2026-12-19 (Thomas, `3_Model/card11_neural_network.ipynb`): debug sequence passed, regime overfitting (stopped by early stopping). Average of 3 seeds 16.75 % (16.73 / 16.57 / 16.95) vs card 10 A 17.01 %. Forecast: rejected (16.51 % needed). Kaggle file written, not uploaded. Finding: **accept** (Thomas, 2026-12-19; review: no blocking finding) |
+
+**Validation MAPE % of all cards run so far** (2017-08-01 – 2018-07-31, same 1,841 rows; recomputed 2026-12-19 from the committed prediction files; lower is better; groups 1–5 together decides, seasonal bread is reported separately):
+
+| Card | Bread | Rolls | Croissants | Confectionery | Cakes | **Groups 1–5** | Seasonal bread |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 Seasonal baseline (reference) | 19.91 | 18.87 | 21.03 | 25.66 | 19.68 | **21.03** | 54.31 |
+| 2 Calendar regression | 20.71 | 11.69 | 18.07 | 23.33 | 13.72 | **17.50** | 46.43 |
+| 3 Holiday flag per group | 19.26 | 11.63 | 17.94 | 23.42 | 13.73 | **17.19** | 46.43 |
+| 4 Without Kiel Week | 20.70 | 11.85 | 18.27 | 23.28 | 13.67 | **17.55** | 46.40 |
+| 7 Published inflation | 19.62 | 12.84 | 18.20 | 23.03 | 14.13 | **17.57** | 47.43 |
+| **10 A Frozen trend (best linear model, team choice)** | 18.53 | 11.89 | 17.51 | 23.53 | 13.62 | **17.01** | 46.68 |
+| 10 B Price level | 19.87 | 11.59 | 18.38 | 23.48 | 13.92 | **17.45** | 46.50 |
+| 10 C Recent level | 17.70 | 11.98 | 17.89 | 23.51 | 13.76 | **16.97** | 53.30 |
+| 11 Neural network (average of seeds 0, 1, 2) | 18.33 | 11.25 | 17.44 | 22.40 | 14.33 | **16.75** | 53.80 |
 
 **Kaggle public scores:** card 1 0.19990, card 3 0.24057 (both 2026-12-13; part of the test year only). Card 3 is worse despite better validation: level bias from card 2's trend, see LOG 2026-12-15.
 
@@ -162,6 +177,7 @@ The decision-rule thresholds in cards 2–9 come from the analysis plan, where t
 
 ### 10. Findings 🤖
 <!-- What we learned, how sure we are, and what the data cannot tell. -->
+- **A neural network does not clearly beat the linear calendar model on the same inputs** (card 11, accepted 2026-12-19). Average validation error 16.75 % (three seeds) vs 17.01 % for card 10 A and 21.03 % for card 1; the 0.26-point difference lies within chance (bootstrap 95 % interval −0.68 to +0.15 points). Hints: confectionery better (22.40 vs 23.53 %), cakes and seasonal bread worse. *How sure:* one validation year; stopping epoch chosen on it (≈ 0.1 points optimistic). *What the data cannot tell:* whether the network would gain with other inputs or tuning (tuning cards need a compute budget).
 
 ### 11. Recommendation 👤
 <!-- What the decision-maker should do, under which conditions. Signed off by the team. -->

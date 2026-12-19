@@ -12,6 +12,14 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-19: Card 11 neural network: forecast rejected, finding accepted; card 10 A stays the best model
+**Canvas block:** 9, 10
+**Decision:** the neural network of card 11 (dense 64 → 32 → 1 on card 10 A's 113 inputs; seeds 0, 1, 2; learning rate 0.0003; early stopping with patience 10, at most 200 epochs) is **not adopted**: the average validation MAPE of the three seeds (groups 1–5) is 16.75 %, above the threshold of 16.51 % fixed before the run. Card 10 A (17.01 %) stays the best model. The finding is **accepted**. The Kaggle file of the network is written locally and **not uploaded**.
+**Reason:** rule applied as written. Both `/review-results` reviewers found no blocking issue; the gain over card 10 A (0.26 points) is smaller than the spread between seeds (0.39) and within the bootstrap interval (−0.68 to +0.15).
+**Note:** the averaged forecast of the three seeds (16.44 %) would pass the threshold but was not the rule fixed before the run; it does not change this verdict. Using averaged forecasts in a later card must be written into that card before its run.
+**Alternatives considered:** inconclusive (applies only when the average passes the threshold); redo with averaged forecasts (would move the goalposts after the result).
+**Decided by:** Thomas (2026-12-19)
+
 ## 2026-12-19: Card 3's trend is frozen at the end of training (card 10, variant A)
 **Canvas block:** 9
 **Decision:** from now on the linear model is card 3 with its year trend **frozen at the last training day** (card 10 variant A, `CalendarRegression(..., open_holiday_by_group=True, trend="frozen")`). It is the best linear card for later comparisons, including the network card. Validation file: `3_Model/predictions/card10_frozen_trend_validation.csv`; Kaggle file `data/kaggle/submission_card10_frozen_trend.csv` (written where the Kaggle files are), **not uploaded yet**.

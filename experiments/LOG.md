@@ -14,6 +14,37 @@ One entry per run that counts. Never delete entries; mark superseded ones.
 **Commit:** <sha>
 -->
 
+## 2026-12-19: Card 11 Neural network on card 10 A's inputs (Thomas)
+**Change vs. previous best:** model only: a dense network (64 → 32 → 1, ReLU, Adam, mean squared error on standardised log turnover) instead of the linear regression, on exactly card 10 A's 113 inputs. Compared with card 10 A (best linear card) and card 1.
+**Data / features:** `umsatzdaten_gekuerzt.csv`, `kiwo.csv`. Training 2013-07-01 – 2017-07-31 (7,493 rows), validation 1,841 rows. Code: `bakery/network.py` (inputs, scaling on training rows only, seed, model); notebook `3_Model/card11_neural_network.ipynb`; predictions `3_Model/predictions/card11_neural_network_validation.csv` (one column per seed and their average); run log `experiments/card11_runs.csv` (15 runs, every epoch).
+**Config / seed(s):** seeds **0, 1, 2** (Python, NumPy, TensorFlow; deterministic operations). Final version fixed after the debug sequence and before the run (Thomas): learning rate 0.0003, batch size 64, early stopping on the validation loss with patience 10 and the best epoch restored, at most 200 epochs, no dropout. TensorFlow 2.21.0 in a temporary x64 environment (emulation on Windows on ARM; local only, `.venv`, `pyproject.toml` and `uv.lock` unchanged).
+**Debug sequence (all 8 steps passed):** (1) same seed → identical loss curve, seed 1 differs; (2) batch: 7,493 × 113, only the trend scaled, every row's weekday × group input matches its date, round trip error 8e-8; (3) initial loss 0.991 (≈ 1 expected); (4) constant forecast 58.07 % MAPE, card 10 A 17.01 % (training loss 0.111); (5) 32 rows: loss 0.88 → 0.0013 in 500 epochs, 30 of 32 rows fitted exactly, the other two differ only by 14 days of trend; (6) full training (lr 0.001, 150 epochs): training loss 0.449 → 0.0725; (7) learning rates up to 0.03 without spikes, 0.0001 slow, 0.1 jumps; (8) lr 0.0003, 200 epochs: validation loss lowest at epoch 31 (0.1215), then rises to 0.1325 while training loss falls 0.088 → 0.071. **Regime: overfitting.**
+**Validation result:** groups 1–5, average of the three seeds' MAPE: **16.75 %** (seed 0: 16.73, seed 1: 16.57, seed 2: 16.95; best epochs 31, 36, 32). Card 10 A 17.01 %, card 1 21.03 %.
+**By segment:**
+- MAPE per group (average of seeds vs card 10 A): bread 18.33 vs 18.53, rolls 11.25 vs 11.89, croissants 17.44 vs 17.51, confectionery 22.40 vs 23.53, cakes 14.33 vs 13.62 (worse); seasonal bread 53.80 vs 46.68 (worse).
+- Bias groups 1–5: seeds −4.8 / −5.6 / −5.5 %, card 10 A −5.5 %; per group the levels differ: confectionery −2.7 / −1.1 / −0.2 % (card 10 A −10.2 %), seasonal bread −0.3 / −0.9 / +7.2 % (card 10 A −15.1 %). MAE groups 1–5: 31.0 / 30.6 / 31.5 vs 31.8.
+- Not part of the rule: the averaged forecast of the three seeds gives 16.44 %. The `prediction` column of the validation file **is** this averaged forecast, not the verdict's measure (average of the seeds' MAPE, fixed before the run).
+
+
+| Validation MAPE % | Bread | Rolls | Croissants | Confectionery | Cakes | Groups 1–5 | Seasonal bread |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Card 1 | 19.91 | 18.87 | 21.03 | 25.66 | 19.68 | 21.03 | 54.31 |
+| Card 10 A | 18.53 | 11.89 | 17.51 | 23.53 | 13.62 | 17.01 | 46.68 |
+| Seed 0 | 18.51 | 11.47 | 17.40 | 22.09 | 14.19 | 16.73 | 53.47 |
+| Seed 1 | 18.16 | 10.74 | 17.46 | 22.38 | 14.11 | 16.57 | 50.43 |
+| Seed 2 | 18.32 | 11.54 | 17.46 | 22.74 | 14.71 | 16.95 | 57.50 |
+| **Network, average of 3 seeds** | 18.33 | 11.25 | 17.44 | 22.40 | 14.33 | **16.75** | 53.80 |
+
+**Checks:** all passing (103 with TensorFlow; 102 + 1 skipped without). New in `checks/test_neural_network.py` (13): inputs are card 10 A's design; only the trend is scaled; scaling statistics recomputed by hand from the training rows (and different from training + validation); validation turnover does not change the inputs; preparation refuses validation rows; final runs follow the early-stopping rule (lr 0.0003, patience 10, stop = best epoch + 10 or 200); target round trip and positive forecasts; same seed → same weights, other seed → other weights; run log has all three final seeds; prediction file (card 1's IDs, above 0, average column = mean of seeds); recorded MAPE per seed reproduces; Kaggle file format.
+**Kaggle:** `data/kaggle/submission_card11_neural_network.csv` (average of the three seeds, 1,830 IDs, gitignored), 949 per opening day for groups 1–5 (card 10 A 946). **Not uploaded** (team decision pending).
+**Limits:** the stopping epoch is chosen on the validation year, so 16.75 % is optimistic, by about 0.1 points judging from the run log (best vs. later epochs of the final runs); this can only make the rejection safer. One validation year; three seeds show the spread from the random start, not the uncertainty from the data. The card, the debug steps and the final run were done in one session without separate commits: the order "rule → debug → final settings → three-seed run" rests on the card's text and the team's word, not on git.
+**Review (`/review-results`, 2026-12-19, two independent reviewers):**
+- Validity: no blocking finding. All numbers reproduce from the CSV files; same 1,841 rows and IDs as cards 1 and 10 A; no leakage in the features, scaling on training rows only; early stopping on the validation year disclosed. Bootstrap over validation days: difference to card 10 A −0.26 points, 95 % interval −0.68 to +0.15; the 0.5-point gain is reached in 13 % of resamples; per month −2.3 to +2.1 points. Cakes worse in all three seeds; seasonal bread worse and unstable (50.4 – 57.5 %). Two partly circular checks → fixed (scaling statistics now recomputed by hand; new checks for the validation turnover and the early-stopping rule).
+- Question: no blocking finding. Rule applied as written; 16.44 % handled honestly. Fixed in the notebook's Result: bias statement (overall similar, levels per group differ), answer to the card's hypothesis, plainer title, uncertainty and limits with numbers, note on the `prediction` column, Kaggle level still ≈ 5 % low.
+- Both recommend: **accept**.
+**Verdict:** forecast: **rejected** by the card's rule: average 16.75 % is above 16.51 %; gain over card 10 A 0.26 points, smaller than the spread between seeds (0.39) and within the bootstrap interval. Card 10 A stays the best model. Finding: **accept** (Thomas, 2026-12-19; both reviewers recommended accept, no blocking finding; DECISIONS.md). Next: tuning cards (step 9) after the team sets a compute budget.
+**Commit:** the commit that adds this entry.
+
 ## 2026-12-19: Card 10 Level fix, three replacements for card 2's trend (Thomas)
 **Change vs. previous best:** card 3 with only the year trend changed, in three variants: **A** trend frozen at the last training day (same fit); **B** log CPI of the latest quarter published before the planning day instead of the trend; **C** no trend plus one level correction per group from the last training year (2016-08-01 – 2017-07-31). Compared with card 3 (best linear card).
 **Data / features:** `umsatzdaten_gekuerzt.csv`, `kiwo.csv`, `data/external/inflation_germany_quarterly.csv`. Training 2013-07-01 – 2017-07-31 (7,493 rows), validation 1,841 rows. Code: options `trend` and `recent_level` in `bakery/calendar_regression.py` (defaults = card 3 unchanged); notebook `3_Model/card10_level_fix.ipynb`; predictions `3_Model/predictions/card10_level_fix_validation.csv`.
