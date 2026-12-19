@@ -118,3 +118,41 @@ class CalendarRegression:
     def effect_pct(self, column: str) -> float:
         """Effect of a 0/1 input in % of turnover, all else equal: (e^b − 1) × 100."""
         return float((np.exp(self.coef[column]) - 1) * 100)
+
+
+class PublishedInflationRegression(CalendarRegression):
+    """Card 7: Card 2 calendar inputs plus the latest published quarterly inflation."""
+
+    def fit(self, train: pd.DataFrame) -> "PublishedInflationRegression":
+        outside = ~train["Datum"].between(TRAIN_START, TRAIN_END)
+        if outside.any():
+            raise ValueError(f"fit() got {outside.sum()} rows outside the training years: the model may use training data only.")
+        X = calendar_features(train, self.kiel_week, self.holidays)
+        seen = X.columns[X.any()]
+        month_cols = [c for c in seen if c.startswith("m_")]
+        reference = {min(c for c in month_cols if c.startswith(f"m_g{g}_"))
+                     for g in train["Warengruppe"].unique()}
+        self.reference_months = sorted(reference)
+        calendar_columns = [c for c in seen if c not in reference]
+        A = np.column_stack([
+            X[calendar_columns].to_numpy(float),
+            train["published_inflation"].to_numpy(float),
+        ])
+        if np.linalg.matrix_rank(A) != A.shape[1]:
+            raise ValueError("calendar and published-inflation inputs are collinear")
+        coef, *_ = np.linalg.lstsq(A, np.log(train["Umsatz"].to_numpy(float)), rcond=None)
+        self.columns = calendar_columns
+        self.coef = pd.Series(
+            np.r_[coef[:-1], coef[-1]],
+            index=[*calendar_columns, "published_inflation"],
+        )
+        return self
+
+    def design(self, rows: pd.DataFrame) -> pd.DataFrame:
+        X = calendar_features(rows, self.kiel_week, self.holidays)
+        X["published_inflation"] = rows["published_inflation"].astype(float)
+        unseen = [c for c in X if c.startswith(("wd_", "m_")) and c not in self.columns
+                  and c not in self.reference_months and X[c].any()]
+        if unseen:
+            raise ValueError(f"combinations not seen in training: {unseen}")
+        return X[[*self.columns, "published_inflation"]]

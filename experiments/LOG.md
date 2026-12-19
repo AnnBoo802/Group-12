@@ -66,6 +66,16 @@ One entry per run that counts. Never delete entries; mark superseded ones.
 **Verdict:** forecast: **adopted** by the card's rule (4.44 points better on the holiday-related days, at least 0.5 needed; overall 17.19 % not higher than 17.50 %). This concerns the linear model only; card 1 stays the team's forecast (team call). Finding: **accept** (Thomas, 2026-12-13; both reviews: accept).
 **Commit:** the commit that adds this entry.
 
+## 2026-12-13: Card 7 Published inflation
+**Change vs. previous best:** compared Annika's Card 2 calendar log-linear model with the same model plus the latest quarterly German inflation published before each planning day. Calendar inputs and the training-only fit were unchanged.
+**Data / features:** `umsatzdaten_gekuerzt.csv`, `kiwo.csv`, and `data/external/inflation_germany_quarterly.csv`. For a target in month M+1, the planning day was the first day of month M; only inflation rows with `available_from` no later than that planning day were eligible. Training 2013-07-01–2017-07-31 (7,493 rows); validation 2017-08-01–2018-07-31 (1,841 rows).
+**Config / seed(s):** ordinary least squares on log turnover; published inflation as one numeric input; deterministic.
+**Validation result:** Card 1 seasonal baseline 21.030%; Annika's Card 2 calendar model 17.504%; Card 7 published-inflation model 17.566%. Gain versus Card 2: −0.062 percentage points.
+**By segment:** versus Card 2, bread 19.621% vs 20.706% (−1.084 points), rolls 12.838% vs 11.693% (+1.146), croissants 18.202% vs 18.068% (+0.133), confectionery 23.035% vs 23.335% (−0.300), cakes 14.132% vs 13.717% (+0.416).
+**Checks:** every training and validation row received an inflation value published no later than its planning day; the run has no missing inflation values and no prediction for closed days.
+**Verdict:** DROP/INCONCLUSIVE. Card 7 worsened overall MAPE versus Card 2 rather than improving it by at least 0.5 points.
+**Notebook:** `3_Model/published-inflation.ipynb`.
+
 ## 2026-12-13: Card 2 Calendar regression (formal run)
 **Change vs. previous best:** model: seasonal baseline (card 1) → linear regression (OLS) on log(turnover). Same weekday × group and month × group pattern as card 1, plus one year trend, Schleswig-Holstein holiday flags (open, day before, day after) and Kiel Week × group. Design: Annika's choice, chosen by the team on 2026-12-13 (DECISIONS.md).
 **Data / features:** `umsatzdaten_gekuerzt.csv`, `kiwo.csv`. Training 2013-07-01 – 2017-07-31 (7,493 rows), validation 2017-08-01 – 2018-07-31 (1,841 rows, same IDs as card 1). 109 inputs (each group's January is the reference month). Holidays from fixed dates + Easter, 36 in the training years. Code `bakery/calendar_regression.py`, notebook `3_Model/card2_calendar_regression.ipynb`, predictions `3_Model/predictions/card2_calendar_regression_validation.csv`.

@@ -144,7 +144,7 @@ Cards from the analysis plan (2026-12-06, approved by Annika for the team); one 
 | [4 Kiel Week, removal test (H3)](issues/04-kiel-week.md) | card 2 − Kiel Week × group (−5 inputs) | 2 | run 2026-12-13 (Thomas, `3_Model/card4_kiel_week_removal.ipynb`): Kiel Week days 19.62 % with vs 24.40 % without; groups 1–5 17.50 % vs 17.55 %. Forecast: keep Kiel Week. Finding: accept |
 | [5 Typical weather (H4)](issues/05-typical-weather.md) | + typical weather | 2 | open (Prashant) |
 | [6 Observed rain × season (H5), upper limit only](issues/06-observed-rain-upper-limit.md) | + observed weather | 2 | open (Prashant) |
-| [7 Published inflation (H6)](issues/07-published-inflation.md) | + inflation | 2 | open (Syed) |
+| [7 Published inflation (H6)](issues/07-published-inflation.md) | + inflation | 2 | ❌ dropped/inconclusive 2026-12-13: 17.566% vs Annika's card 2 17.504%; gain −0.062 points, below the 0.5-point rule. |
 | [8 Rolls of M−1 for bread (H7)](issues/08-rolls-for-bread.md) | + rolls feature | 2 | dropped by the team (2026-12-13) |
 | [9 Year-ago value (optional)](issues/09-year-ago-level.md) | + lag 364 / last year's month | 2 | open (Annika) |
 
