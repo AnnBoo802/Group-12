@@ -36,7 +36,7 @@ One entry per run that counts. Never delete entries; mark superseded ones.
 
 Only rolls are better than card 10 A (11.47 vs 11.89), by less than their seed spread (1.07). Not part of the rule: the averaged forecast of the three seeds gives 17.11 %.
 **Checks:** all passing (117 with TensorFlow; 114 + 3 skipped without). New in `checks/test_network_base.py`: no imports from other card folders; inputs = card 10 A's design; target scaling on training rows only; validation turnover does not change the inputs; layers Normalization / 16 / 16 / 1 with fixed normalisation; same seed → same start weights; run log within budget; final runs follow the stopping rule; prediction file; recorded MAPE per seed reproduces; known limit pinned; Kaggle file format.
-**Kaggle:** `data/kaggle/submission_card12_network_base.csv` (average of the three seeds, 1,830 IDs, gitignored), 949 per opening day for groups 1–5. Not uploaded.
+**Kaggle:** `data/kaggle/submission_card12_network_base.csv` (average of the three seeds, 1,830 IDs, gitignored), 949 per opening day for groups 1–5. Uploaded 2026-12-19 by ThomasWy9: public score **0.21768** (card 11: 0.22017, card 1: 0.19990).
 **Limits:** the network adds effects in euros and can forecast **below 0 €**: validation ID 1710306 (seasonal bread, 2017-10-30, actual 64.6 €, average forecast −46.6 €) and Kaggle ID 1810031 (bread, 2018-10-03, −12.3 €); no effect on groups 1–5 (seasonal bread row), ≈ 1.3 points for seasonal bread alone, ≈ 0.04 points over all rows. Kept unclipped (Thomas, option A), so the base stays as debugged; a log target is a candidate for the inputs lever. Stopping epoch chosen on the validation year, so 18.19 % is slightly optimistic (lowest possible MAPE per seed 0.04–0.27 points lower). One validation year; seeds show the spread from the random start only.
 **Review (`/review-results`, 2026-12-19, two independent reviewers):**
 - Validity: no blocking finding. Same 1,841 rows and IDs as cards 1 and 10 A; actual sales match the raw data; every reported number reproduces; no leakage (inputs known in advance, Normalization layer and target scaling fitted on training rows only). Bootstrap over validation days (5,000 resamples): card 12 minus card 10 A +1.18 points, 95 % interval +0.68 to +1.66; averaged forecast minus card 10 A +0.10 [−0.38, +0.58]. Per month no single month drives the result. Both debugging changes were made before the final runs and have a diagnosed reason. Fixed: the recorded-MAPE check now scores against the raw sales; the effect of the negative forecast is stated per measure.
@@ -52,6 +52,7 @@ Copied from the team's Kaggle submissions page on 2026-12-19 (public score, MAPE
 |---|---|---|---:|
 | `submission_seasonal_baseline.csv` | 1 Seasonal baseline | Ann Boo | 0.19990 |
 | `submission_published_inflation.csv` | 7 Published inflation | Syed Aqib Ali Zaidi | 0.21390 |
+| `submission_card12_network_base.csv` | 12 Base network for tuning | ThomasWy9 | 0.21768 |
 | `submission_card11_neural_network.csv` | 11 Neural network | ThomasWy9 | 0.22017 |
 | `submission_thomas_open_holiday_by_group.csv` | 3 Open-holiday flag per group | ThomasWy9 | 0.23969 |
 | `submission_card6_observed_rain_upper_limit.csv` | 6 Observed rain (upper limit) | Prashant Kalathoki | 0.24057 |
