@@ -14,6 +14,20 @@ One entry per run that counts. Never delete entries; mark superseded ones.
 **Commit:** <sha>
 -->
 
+## 2026-12-19: Kaggle public scores of all submissions so far
+Copied from the team's Kaggle submissions page on 2026-12-19 (public score, MAPE as a fraction; lower is better).
+
+| Submission file | Card | Submitted by | Kaggle score |
+|---|---|---|---:|
+| `submission_seasonal_baseline.csv` | 1 Seasonal baseline | Ann Boo | 0.19990 |
+| `submission_published_inflation.csv` | 7 Published inflation | Syed Aqib Ali Zaidi | 0.21390 |
+| `submission_card11_neural_network.csv` | 11 Neural network | ThomasWy9 | 0.22017 |
+| `submission_thomas_open_holiday_by_group.csv` | 3 Open-holiday flag per group | ThomasWy9 | 0.23969 |
+| `submission_card6_observed_rain_upper_limit.csv` | 6 Observed rain (upper limit) | Prashant Kalathoki | 0.24057 |
+| `submission_card2_annikas_choice.csv` | 2 Calendar regression | Ann Boo | 0.24179 |
+| `submission_card5_typical_weather.csv` | 5 Typical weather | Prashant Kalathoki | 0.24184 |
+| `submission_card9_year_ago.csv` | 9 Year-ago value | Ann Boo | 0.25373 |
+
 ## 2026-12-19: Card 11 Neural network on card 10 A's inputs (Thomas)
 **Change vs. previous best:** model only: a dense network (64 → 32 → 1, ReLU, Adam, mean squared error on standardised log turnover) instead of the linear regression, on exactly card 10 A's 113 inputs. Compared with card 10 A (best linear card) and card 1.
 **Data / features:** `umsatzdaten_gekuerzt.csv`, `kiwo.csv`. Training 2013-07-01 – 2017-07-31 (7,493 rows), validation 1,841 rows. Code: `bakery/network.py` (inputs, scaling on training rows only, seed, model); notebook `3_Model/card11_neural_network.ipynb`; predictions `3_Model/predictions/card11_neural_network_validation.csv` (one column per seed and their average); run log `experiments/card11_runs.csv` (15 runs, every epoch).
@@ -36,7 +50,7 @@ One entry per run that counts. Never delete entries; mark superseded ones.
 | **Network, average of 3 seeds** | 18.33 | 11.25 | 17.44 | 22.40 | 14.33 | **16.75** | 53.80 |
 
 **Checks:** all passing (103 with TensorFlow; 102 + 1 skipped without). New in `checks/test_neural_network.py` (13): inputs are card 10 A's design; only the trend is scaled; scaling statistics recomputed by hand from the training rows (and different from training + validation); validation turnover does not change the inputs; preparation refuses validation rows; final runs follow the early-stopping rule (lr 0.0003, patience 10, stop = best epoch + 10 or 200); target round trip and positive forecasts; same seed → same weights, other seed → other weights; run log has all three final seeds; prediction file (card 1's IDs, above 0, average column = mean of seeds); recorded MAPE per seed reproduces; Kaggle file format.
-**Kaggle:** `data/kaggle/submission_card11_neural_network.csv` (average of the three seeds, 1,830 IDs, gitignored), 949 per opening day for groups 1–5 (card 10 A 946). **Not uploaded** (team decision pending).
+**Kaggle:** `data/kaggle/submission_card11_neural_network.csv` (average of the three seeds, 1,830 IDs, gitignored), 949 per opening day for groups 1–5 (card 10 A 946). Uploaded 2026-12-19 by ThomasWy9: public score **0.22017**.
 **Limits:** the stopping epoch is chosen on the validation year, so 16.75 % is optimistic, by about 0.1 points judging from the run log (best vs. later epochs of the final runs); this can only make the rejection safer. One validation year; three seeds show the spread from the random start, not the uncertainty from the data. The card, the debug steps and the final run were done in one session without separate commits: the order "rule → debug → final settings → three-seed run" rests on the card's text and the team's word, not on git.
 **Review (`/review-results`, 2026-12-19, two independent reviewers):**
 - Validity: no blocking finding. All numbers reproduce from the CSV files; same 1,841 rows and IDs as cards 1 and 10 A; no leakage in the features, scaling on training rows only; early stopping on the validation year disclosed. Bootstrap over validation days: difference to card 10 A −0.26 points, 95 % interval −0.68 to +0.15; the 0.5-point gain is reached in 13 % of resamples; per month −2.3 to +2.1 points. Cakes worse in all three seeds; seasonal bread worse and unstable (50.4 – 57.5 %). Two partly circular checks → fixed (scaling statistics now recomputed by hand; new checks for the validation turnover and the early-stopping rule).
@@ -69,7 +83,7 @@ One entry per run that counts. Never delete entries; mark superseded ones.
 **Commit:** the commit that adds this entry.
 
 ## 2026-12-15: Card 3 Kaggle score worse than card 1, diagnosis (Thomas)
-**What looked wrong:** Kaggle public score card 3 **0.24057** vs card 1 **0.19990** (both uploaded 2026-12-13), although card 3 was better on validation (groups 1–5: 17.19 % vs 21.03 %; all 6 groups, as Kaggle counts: 18.08 % vs 22.04 %).
+**What looked wrong:** Kaggle public score card 3 **0.23969** (corrected 2026-12-19: first recorded as 0.24057, which is card 6's score) vs card 1 **0.19990** (both uploaded 2026-12-13), although card 3 was better on validation (groups 1–5: 17.19 % vs 21.03 %; all 6 groups, as Kaggle counts: 18.08 % vs 22.04 %).
 **Ruled out:** broken or stale file (uploaded file = fresh card 3 fit, max difference 3e-11; IDs, order, units fine); different metric (Kaggle uses the same MAPE); seasonal bread (card 3 better there too); open-holiday flags (20 of 1,830 test rows, at most ~1 point).
 **Tested, did not explain it alone:** one-year gap between training and evaluation, as in the Kaggle year. Card 3 still beats card 1 (groups 1–5): 18.23 vs 22.63 % (train to 2016-07, evaluate 2017-08 – 2018-07); 20.27 vs 25.71 % (train to 2015-07, evaluate 2016-08 – 2017-07).
 **Most likely cause: level bias from card 2's trend, not the holiday flags.** The trend (−4.4 %/year) puts card 3's test-year forecast ~17 % below card 1 in every group and month: on an average opening day, groups 1–5, card 3 forecasts ≈ 884 vs ≈ 1,001 actually sold in 2017/18 (−11.7 %); card 1 forecasts ≈ 1,061 (+6 %). Sales per opening day had been flat: 995 / 980 / 1,001 (2015/16 – 2017/18), and seem to have risen in the test year. Simulation: validation-year sales × 1.12–1.15 and card 3 shifted one more trend year gives card 1 ≈ 19.1 %, card 3 ≈ 23.3–24.6 %, close to both Kaggle scores.
@@ -115,7 +129,7 @@ One entry per run that counts. Never delete entries; mark superseded ones.
 - Independent review: bootstrap over days, 95 % interval for the holiday-related MAPE difference −9.8 to −0.4 points.
 **Checks:** all passing (71 checks: 59 passed, 12 skipped because the Kaggle files are not on this laptop). New in `checks/test_open_holiday_by_group.py` (14): with the option off the shared code gives card 2 exactly; the per-group flags add up to the shared flag; 4 more inputs than card 2; sample sizes (17 / 3 open holidays, 21 holiday-related validation days); fit refuses validation rows; shuffled validation sales leave the coefficients unchanged; prediction file (card 1's 1,841 IDs, none missing, all above 0, matches the model); forecasts change most on the open holidays; the gain sits on the open holidays (thresholds set after seeing the result: locks in the diagnosis, does not prove it); recorded MAPE per group reproduces; Kaggle file (template IDs and order, matches the training fit; skipped without the Kaggle files).
 **Kaggle:** `data/kaggle/submission_card3_open_holiday_by_group.csv` (1,830 IDs, gitignored). The test year has 4 open holidays (20 rows).
-**Kaggle (added 2026-12-15):** uploaded 2026-12-13, public score 0.24057, worse than card 1, see diagnosis 2026-12-15.
+**Kaggle (added 2026-12-15):** uploaded 2026-12-13, public score 0.23969 (corrected 2026-12-19: first recorded as 0.24057, which is card 6's score), worse than card 1, see diagnosis 2026-12-15.
 **Limits:** the gain rests on 3 open holidays in one validation year; the per-group effects on 17 training days each. The review's interval (−9.8 to −0.4 points) does not rule out a gain below the 0.5-point minimum. Confectionery's effect looks too strong. Card 2's falling trend is unchanged, so every group is still forecast too low.
 **Verdict:** forecast: **adopted** by the card's rule (4.44 points better on the holiday-related days, at least 0.5 needed; overall 17.19 % not higher than 17.50 %). This concerns the linear model only; card 1 stays the team's forecast (team call). Finding: **accept** (Thomas, 2026-12-13; both reviews: accept).
 **Commit:** the commit that adds this entry.
