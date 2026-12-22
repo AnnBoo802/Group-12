@@ -11,6 +11,12 @@ Group 12: Syed Aqib Ali Zaidi (aqibzaidi35), Prashant Kalathoki (kalathokiprasha
 - Sales, weather and Kiel Week data: see the [dataset documentation](https://github.com/opencampus-sh/intro-to-data-science-and-ml/blob/main/data/bakery/README.md). Load the files from `https://raw.githubusercontent.com/opencampus-sh/intro-to-data-science-and-ml/main/data/bakery/`.
 - Additional data sources:
   - **Consumer price index Germany** (Destatis, GENESIS table 61111-0002), via the open Bundesbank time-series API, series [`BBDP1.M.DE.N.VPI.C.A00000.I20.A`](https://api.statistiken.bundesbank.de/rest/data/BBDP1/M.DE.N.VPI.C.A00000.I20.A?startPeriod=2012-01&endPeriod=2019-12&lang=en) (overall index, unadjusted, 2020 = 100), 2012-01 – 2019-12. License: Datenlizenz Deutschland – Namensnennung 2.0. Built by `0_DataPreparation/inflation_destatis.ipynb` into `data/external/cpi_germany_monthly.csv` (`month`, `cpi_2020_100`) and `data/external/inflation_germany_quarterly.csv` (`quarter`, `cpi_2020_100`, `inflation_yoy_pct`, `available_from`).
+- **Kaggle competition** ([Bakery Sales Prediction Winter 2026/27](https://www.kaggle.com/competitions/bakery-sales-prediction-winter-2026-27); full rules and our notes: [docs/kaggle-rules.md](docs/kaggle-rules.md)):
+  - **Test period:** 2018-08-01 – 2019-07-30 (`test.csv`, 1,830 IDs, no turnover). It is the test year: used once at the end, never for choosing a model (DECISIONS.md 2026-11-17).
+  - **Metric:** MAPE (mean absolute percentage error), lower is better.
+  - **Submission format:** one prediction per ID of `test.csv`, columns `id,Umsatz` as in `sample_submission.csv`, with a header row (checked by `checks/test_kaggle_submission.py`).
+  - **Product groups:** 1 Bread, 2 Rolls, 3 Croissant, 4 Confectionery, 5 Cake, 6 Seasonal Bread.
+  - The competition files stay in `data/kaggle/` (gitignored) and are never committed (DECISIONS.md 2026-12-06).
 
 ## Conventions
 
@@ -19,7 +25,12 @@ Group 12: Syed Aqib Ali Zaidi (aqibzaidi35), Prashant Kalathoki (kalathokiprasha
 - Every notebook starts with a short markdown cell explaining its purpose; important steps are explained in plain language.
 - Weekdays are ordered Monday to Sunday, never alphabetically.
 - Shared pipeline code (split dates, M−1 rule, seasonal baseline, metrics) lives in `bakery/`; notebooks import it with `sys.path.insert(0, "..")`, and `checks/` tests it. Change split dates or the baseline only there.
-- [Further team conventions, e.g. naming of files and variables]
+- **Names in new cards and submissions** (course weeks 6 and 7). Every card from card 13 on carries its owner's name, lowercase (`annika`, `aqib`, `prashant`, `thomas`):
+  - card file `issues/NN-<name>-<change>.md`; its title line ends with `· <Name>`;
+  - notebook `3_Model/<name>-<change>.ipynb`; tuning cards get their own folder `3_Model/card-NN-<name>-<lever>/`, copied from the base card's folder `3_Model/card-12-network-base/`;
+  - Kaggle file `data/kaggle/submission_cardNN_<name>_<change>.csv`; the log entry names the owner in its heading, e.g. `## 2027-01-02: Card 13 Learning rate (Thomas)`.
+  - Team cards carry no name in the file name; the title line or log heading says `(team)` (cards 1 and 2 are team cards; card 12 is the team's base for the tuning cards, built by Thomas).
+  - Existing files (cards 1–12) keep their names, because renaming would break the links in the canvas, log and decisions.
 
 ## How the agent should work
 

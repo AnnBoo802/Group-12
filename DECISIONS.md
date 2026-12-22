@@ -12,6 +12,50 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-22: Week 4 merge conflict on purpose: what we did and how it was resolved
+**Canvas block:** none (team workflow, course week 4)
+**Course task:** make a conflict on purpose: two people change the same line of block 2 in `CANVAS.md`, both commit, both sync; the second one gets a conflict, resolves it in the merge editor, then commits and syncs.
+**What we did:**
+- *Test on purpose (week 4 session):* two members edited the same Markdown file at the same time and got the conflict locally. The second person did not resolve it in the merge editor but deleted their own change before pushing, so the test left no trace on GitHub. It was not documented at the time.
+- *Real conflicts afterwards, resolved and pushed:*
+  - **2026-11-22, Prashant, merge `05e8ce5`** (his data exploration `10b92c2` against the team setup on `main`): conflict in `CANVAS.md`, block 5 (Data) and block 8 (Checks), and in `docs/data-fact-sheet.md`, which both sides had created. Resolved in the merge commit by combining both sides, mostly keeping the version from `main`; duplicate glossary entries from the same merge were consolidated in the next commit (`518685e`, "Consolidate glossary entries after merge").
+  - **2026-12-14, Annika, merge `2594a94`** (`main` with cards 3, 4, 7 and the Kaggle rules into the branch `card9-year-ago`): conflicts in `DECISIONS.md`, `experiments/LOG.md` and `bakery/calendar_regression.py`. Resolved in the merge commit by keeping both sides: the new entries from `main` and card 9's, and both code changes.
+- *Why the conflicts happen:* `DECISIONS.md` and `experiments/LOG.md` are written newest first, so two branches that each add an entry at the top always collide there.
+**Lesson:** pull before starting work; one branch per card; when two entries collide at the top of a file, keep both, newest first; resolve the conflict instead of deleting one side.
+**Decision:** recorded as the team's week 4 conflict exercise: the test on purpose, and the two real conflicts above as the conflicts resolved in the merge editor and pushed.
+**Decided by:** Thomas (2026-12-22)
+
+## 2026-12-22: Card 10 A becomes the team's forecast, replacing card 1
+**Canvas block:** 4, 9, 11
+**Decision:** card 10 A (card 3 with the trend frozen at the last training day) is the **team's forecast** from now on. It replaces card 1 (seasonal baseline), which stays the reference every card is compared with. The README section "For the operations manager" and canvas block 11 must state the Kaggle gap and its likely cause honestly (below).
+**Reason:** the adoption rule (2026-12-13, "Overall MAPE decides whether a card is adopted"): a change is adopted if the validation MAPE for groups 1–5 together is at least 0.5 points lower than the current forecast. A: **17.01 %** vs card 1 **21.03 %**, 4.0 points lower. A is also better in every product group: bread 18.53 vs 19.91, rolls 11.89 vs 18.87, croissants 17.51 vs 21.03, confectionery 23.53 vs 25.66, cakes 13.62 vs 19.68, seasonal bread 46.68 vs 54.31. The split decision (2026-11-17) chooses on the validation year; the Kaggle year is the test, so its public score does not decide.
+**Why this comes only now:** card 2 was rejected against card 1 under the old "every group" rule (2026-12-13); cards 3 and 10 were judged against the best linear card, not against card 1. The best linear model had not yet been compared with card 1 under the overall rule.
+**The Kaggle gap (to be stated in the memo):** on the public leaderboard card 1 is still better (0.19990) than A (0.21108). Likely cause: the Kaggle files are fitted on the training years only (to 2017-07-31), so the test year starts a year after training ends. A keeps the level of 2017 and forecasts about 5 % below 2017/18 (946 vs ≈ 1,001 per opening day, groups 1–5), while sales seem to have risen in the test year (LOG 2026-12-15). Card 1 averages all training years, including the higher early years, so its level comes out higher (1,061) by chance, which suits a rising year. In the manager's monthly planning with recent sales, this one-year gap does not occur; the validation year is the closer simulation of that.
+**Limits:** one validation year; the public score covers part of the test year only; whether sales keep rising is unknown, and A's level would then stay too low. Not tested: refitting A on training plus validation for the Kaggle file (would show whether the gap closes; needs its own card with a rule written before the run).
+**Alternatives considered:** card 1 stays the forecast because of its public Kaggle score (would choose on the test year, against the split decision of 2026-11-17, and ignore a 4-point validation gain); first test a refit on training plus validation (possible later card, see Limits).
+**Decided by:** Thomas (2026-12-22); to be confirmed by the team in the team call
+
+## 2026-12-22: Card 10 finding accepted; A confirmed as the linear model after its Kaggle score
+**Canvas block:** 9, 10
+**Decision:**
+- **Finding verdict for card 10: accept** (`/review-results`, two independent reviewers, one per axis, 2026-12-22; both recommended accept).
+- **Forecast verdict unchanged: rejected** (all three variants) by the card's rule written before the run: best gain 0.23 points (C), at least 0.5 needed. It stays in the log as it is.
+- **A (card 3 with the trend frozen at the last training day) is confirmed as the linear model** from now on, the reference for all later cards and the inputs of the network cards (11, 12 and the lever cards). This confirms the choice of 2026-12-19 ("Card 3's trend is frozen at the end of training"), now with a Kaggle score as evidence. It is the purpose card 10 was built for: improving card 3, whose falling trend pulled the Kaggle year too low (LOG 2026-12-15).
+**Reason:**
+- **Kaggle public score of A: 0.21108** (uploaded 2026-12-22), against card 3 0.23969: almost 3 points better, as the level-bias diagnosis of 2026-12-15 expected. Best Kaggle score of all models so far (card 7 0.21390, card 12 0.21768, card 11 0.22017); card 1 (0.19990) is still better.
+- Validation (groups 1–5): A 17.01 % vs card 3 17.19 %. Bootstrap over the 365 validation days (5,000 resamples): A − card 3 −0.18 points, 95 % interval −0.32 to −0.03 (real, but below the 0.5-point minimum gain).
+- A changes no fitted coefficient of card 3, only how the trend continues after training.
+**Review results (2026-12-22):**
+- *Validity: accept, no blocking finding.* Every reported number reproduces from the committed prediction files (same 1,841 validation rows as card 1; A 17.01, B 17.45, C 16.97, card 3 17.19, card 1 21.03; per group; gap test). 79 checks passed, none skipped (temporary environment without TensorFlow, latest pandas, not the `uv.lock` versions). No leakage: B uses only CPI quarters published by the planning day; C's level comes from training rows only (shuffling validation sales leaves it unchanged). Notes: (1) the gain hides losers: almost all of it is bread (A −0.73 points), rolls are slightly worse (A +0.25, C +0.35), C makes seasonal bread worse (+6.8 points); all variants still forecast too low (bias A −5.5 %); (2) C − A −0.05 points (−0.27 to +0.17): A and C cannot be told apart on validation; B is reliably worse (+0.25 points vs card 3); (3) the gap test and half of the backtest rows reuse the validation year, so choosing A over C is a choice on validation after the result (small effect); (4) two checks are weak: the prediction file is checked against the same code, and C's offsets are not recomputed independently.
+- *Question: accept after two fixes.* Card 10 answers a real question (the 2026-12-15 Kaggle diagnosis): freezing the trend removes most of the level bias, the published CPI does not. The rule was applied as written; the choice of A was openly a choice on top of it. Blocking findings: (1) the choice of A was signed "Thomas, for the team" without a team call → this entry, for confirmation in the team call; (2) it is unclear whether card 1 or A is the team's forecast → **still open**, see below. Notes: the reasons for A were selective (the backtest's training-only rows favour card 3's trend); missing limit added below; outdated text fixed (notebook cell 0: card 3's Kaggle score 0.23969, not 0.24057; LOG "Kaggle:" line; canvas "Finding: open").
+**Limits:**
+- A is a bet that sales stay flat after training. While sales were still falling (backtest from 2015), card 3's trend was better.
+- The public leaderboard has now been used to choose between cards (card 3's score started card 10; A's score confirms it), so A's public score, and those of the networks built on A's inputs, are no longer an untouched test. The private leaderboard at the end is the clean estimate.
+- Sales seem to have risen in the Kaggle year (LOG 2026-12-15), and A still forecasts about 5 % below the 2017/18 level (946 vs ≈ 1,001 per opening day, groups 1–5), so A probably still forecasts too low there.
+**Team's forecast:** decided in the entry above (2026-12-22): A replaces card 1 as the team's forecast, by the adoption rule.
+**Alternatives considered:** keep card 3 (follows the rule literally, but worse on validation and almost 3 points worse on Kaggle; the networks would need new inputs); C recent level (as good as A on validation, worse for seasonal bread, overshoots while sales fall).
+**Decided by:** Thomas (2026-12-22); to be confirmed by the team in the team call
+
 ## 2026-12-19: Card 12 base network: fixed Normalization layer instead of BatchNormalization
 **Canvas block:** 9
 **Decision:** the base network's first layer is a `Normalization()` layer adapted once on the training rows (fixed mean and standard deviation per input) instead of the course's `BatchNormalization()`. All other settings of the course's reference network stay. The lever cards start from this network.
@@ -58,7 +102,7 @@ Newest first. One entry per decision taken at a stop point.
 
 ## 2026-12-19: Card 11 neural network: forecast rejected, finding accepted; card 10 A stays the best model
 **Canvas block:** 9, 10
-**Decision:** the neural network of card 11 (dense 64 → 32 → 1 on card 10 A's 113 inputs; seeds 0, 1, 2; learning rate 0.0003; early stopping with patience 10, at most 200 epochs) is **not adopted**: the average validation MAPE of the three seeds (groups 1–5) is 16.75 %, above the threshold of 16.51 % fixed before the run. Card 10 A (17.01 %) stays the best model. The finding is **accepted**. The Kaggle file of the network is written locally and **not uploaded**.
+**Decision:** the neural network of card 11 (dense 64 → 32 → 1 on card 10 A's 113 inputs; seeds 0, 1, 2; learning rate 0.0003; early stopping with patience 10, at most 200 epochs) is **not adopted**: the average validation MAPE of the three seeds (groups 1–5) is 16.75 %, above the threshold of 16.51 % fixed before the run. Card 10 A (17.01 %) stays the best model. The finding is **accepted**. The Kaggle file of the network is written locally and **not uploaded**. *(Correction 2026-12-22: it was uploaded on 2026-12-19, public score 0.22017; see experiments/LOG.md, Kaggle table and Card 11 entry.)*
 **Reason:** rule applied as written. Both `/review-results` reviewers found no blocking issue; the gain over card 10 A (0.26 points) is smaller than the spread between seeds (0.39) and within the bootstrap interval (−0.68 to +0.15).
 **Note:** the averaged forecast of the three seeds (16.44 %) would pass the threshold but was not the rule fixed before the run; it does not change this verdict. Using averaged forecasts in a later card must be written into that card before its run.
 **Alternatives considered:** inconclusive (applies only when the average passes the threshold); redo with averaged forecasts (would move the goalposts after the result).

@@ -20,6 +20,20 @@ Regression
     -   **Cake** (5): [XX]%
     -   **Seasonal Bread** (6): [XX]%
 
+## For the operations manager
+
+*Written and reviewed by the team on 13 December 2026 and discussed the same day in the course's Element chat; a screenshot of that chat shows it was finished on 13 December 2026. Committed to the repository on 22 December 2026. The numbers are those of 13 December 2026; an update is pending (see below).*
+
+Sales go mostly with the weekday and the season, differently for each product (bread is lowest on Sundays, rolls highest), and also with public holidays, the day before a holiday and Kiel Week. Our best model misses a day's sales by 17.2 % on average, against 21.0 % for "the usual for this weekday and month" (about a fifth less error) and a linear model with the calendar alone reaches 17.5 %. The data cannot tell why sales move or foresee unplanned closures, it rests on one test year with only three open holidays and one Kiel Week, and the model still expects a decline that has stopped.
+
+| Validation MAPE, product groups 1–5 together (2017-08-01 – 2018-07-31), as of 13 December 2026 | MAPE |
+|---|---:|
+| Card 1: seasonal baseline, "the usual for this weekday and month" | 21.0 % |
+| Linear model: card 2, calendar regression | 17.5 % |
+| Best card: card 3, open-holiday flag per product group | 17.2 % |
+
+**Update pending (since 22 December 2026):** the team's forecast is now card 10 A (card 3 with its trend frozen at the end of training; validation 17.01 %), which is both the linear model and the best card ([DECISIONS.md](DECISIONS.md), 2026-12-22). When the three sentences are updated: the numbers in the second sentence change, the last clause ("still expects a decline that has stopped") no longer holds, because card 10 A no longer continues the decline, and the Kaggle gap and its likely cause are to be stated (card 1 still scores better on the public leaderboard, 0.19990 vs 0.21108).
+
 ## Documentation
 
 1.  [**Data Import and Preparation**](0_DataPreparation/)

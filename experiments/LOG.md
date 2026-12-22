@@ -51,6 +51,7 @@ Copied from the team's Kaggle submissions page on 2026-12-19 (public score, MAPE
 | Submission file | Card | Submitted by | Kaggle score |
 |---|---|---|---:|
 | `submission_seasonal_baseline.csv` | 1 Seasonal baseline | Ann Boo | 0.19990 |
+| `submission_card10_frozen_trend.csv` | 10 A Frozen trend (added 2026-12-22) | ThomasWy9 | 0.21108 |
 | `submission_published_inflation.csv` | 7 Published inflation | Syed Aqib Ali Zaidi | 0.21390 |
 | `submission_card12_network_base.csv` | 12 Base network for tuning | ThomasWy9 | 0.21768 |
 | `submission_card11_neural_network.csv` | 11 Neural network | ThomasWy9 | 0.22017 |
@@ -104,14 +105,21 @@ Copied from the team's Kaggle submissions page on 2026-12-19 (public score, MAPE
 - B learns a CPI coefficient of −5.4 (CPI rose 92.6 → 95.5 while sales fell): the old trend under another name, so it pulls the Kaggle year further down. Card 7's Kaggle score is not explained by the price level.
 - C's level correction per group: bread −4.0 %, rolls −8.4 %, croissants −7.9 %, confectionery −0.5 %, cakes −8.3 %, seasonal bread +5.3 %.
 **Checks:** all passing (87 checks: 75 passed, 12 skipped because the Kaggle files are not on this laptop). New in `checks/test_level_fix.py` (16): default options give card 3 exactly; A has card 3's coefficients and training forecasts, trend constant after training; B uses the latest quarter with `available_from` ≤ planning day, never its own quarter, planning day = 1st of the previous month; C has no trend and its level comes from 2016-08-01 – 2017-07-31; shuffled validation sales leave all fits unchanged; all variants refuse validation rows; unknown trend option refused; prediction file (card 1's IDs, above 0, matches the shared code); recorded MAPE reproduces.
-**Kaggle:** no files written (no `data/kaggle/` on this laptop); the notebook writes `submission_card10_frozen.csv`, `_cpi.csv`, `_recent_level.csv` where the Kaggle files are.
+**Kaggle:** at the first run no files were written (no `data/kaggle/` on this laptop). Only A's file was written later, `data/kaggle/submission_card10_frozen_trend.csv` (see *Team choice* below); uploaded 2026-12-22: public score **0.21108** (card 3 0.23969, card 1 0.19990).
 **Limits:** one validation year; the gap test is one more year, not independent, and was not part of the rule. The Kaggle-year level uses every calendar day, not the Kaggle IDs. C's level rests on one year. All variants still forecast too low on validation.
-**Verdict:** forecast: **rejected** (all three) by the card's rule: best gain 0.23 points (C), at least 0.5 needed; card 3 stays as it is. Team question: should the gap test or the Kaggle-year level count for a level fix (a rule change after seeing the result, to be recorded as such), and should A or C be the input set for the network card? Finding: open (`/review-results` not run yet).
+**Verdict:** forecast: **rejected** (all three) by the card's rule: best gain 0.23 points (C), at least 0.5 needed; card 3 stays as it is. Team question: should the gap test or the Kaggle-year level count for a level fix (a rule change after seeing the result, to be recorded as such), and should A or C be the input set for the network card? Finding: **accept** (`/review-results` 2026-12-22, see *Review* below).
 **Backtest (added 2026-12-19, after the verdict; does not change it):** rolling origin, fit up to 2015-07-31 / 2016-07-31 / 2017-07-31, forecast every later year up to 2017/18 (notebook section 10). MAPE groups 1–5 (card 3 / A / C):
 - training-only rows: 2015→2015/16: 20.55 / 21.13 / 22.24; 2015→2016/17: 20.27 / 21.88 / 23.07; 2016→2016/17: 17.21 / 17.44 / 17.45. Card 3 best in all 3 (average 19.34 / 20.15 / 20.92).
 - rows with the validation year: 2015→2017/18: 19.47 / 21.53 / 22.69; 2016→2017/18: 18.23 / 17.76 / 17.93; 2017→2017/18: 17.19 / 17.01 / 16.97.
 - Reading: the trend wins while sales are still falling (from the 2015 origin all forecast too high, A +9–10 %, C +11–12 %); A or C win only for the flat validation year with training to 2016 or later. A is better than C or within 0.04 points in every row. A level fix is a bet that sales stay flat; the backtest cannot tell whether they do in the Kaggle year. 6 overlapping rows, no error margin.
 **Team choice (added 2026-12-19):** A becomes the linear model from now on (Thomas for the team, DECISIONS.md 2026-12-19), a choice on top of the rule, made after the result. Files: `3_Model/predictions/card10_frozen_trend_validation.csv` (format of cards 1–3); Kaggle `data/kaggle/submission_card10_frozen_trend.csv` (gitignored), written 2026-12-19 with the Kaggle files: 1,830 IDs in the order of `sample_submission.csv`; average forecast per opening day, groups 1–5: **946** (card 1 file 1,061, card 3 file 884; 2017/18 actual ≈ 1,001), i.e. A is 4.6 % – 9.5 % above card 3 per row. Not uploaded yet. Checks with all Kaggle files present: **90 passed, none skipped** (cards 1–4 Kaggle files recreated by rerunning their notebooks; their committed validation files are unchanged).
+**Review (added 2026-12-22):** `/review-results` with two independent reviewers (validity, question). Both recommend **accept**; no blocking finding on validity.
+- *Recomputed:* all four prediction files have card 1's 1,841 IDs; groups 1–5 MAPE A 17.01, B 17.45, C 16.97, card 3 17.19, card 1 21.03 and every per-group value reproduce; gap test reproduces. 79 checks passed, none skipped (temporary environment without TensorFlow, latest pandas).
+- *Bootstrap over the 365 validation days (5,000 resamples, groups 1–5):* A − card 3 −0.18 points (95 % interval −0.32 to −0.03); C − card 3 −0.23 (−0.54 to +0.08); C − A −0.05 (−0.27 to +0.17); B − card 3 +0.25 (+0.15 to +0.35). The 0.5-point gain is never reached by A, by C in 4 % of resamples: the rejection is safe. A beats card 3 in 7 of 12 months.
+- *Segments:* the gain is almost all bread (A −0.73, C −1.56 points); rolls slightly worse (A +0.25, C +0.35); confectionery unchanged; C much worse for seasonal bread (+6.8). Bias A −5.5 %: still too low.
+- *Leakage:* none. B uses only CPI quarters with `available_from` ≤ planning day; C's level uses training residuals 2016-08-01 – 2017-07-31 only. The Kaggle-year level reads test dates, never labels.
+- *Notes:* choosing A over C used the validation year after the result (gap test, 3 of 6 backtest rows); the public leaderboard has steered the choice (card 3's score started card 10), so later public scores of A and of the networks on A's inputs are no untouched test. The question-axis blocking findings (choice of A signed by one person; unclear whether card 1 or A is the team's forecast) are handled in DECISIONS.md 2026-12-22.
+**Team choice confirmed (2026-12-22):** after A's Kaggle score (0.21108 vs card 3 0.23969) A stays the linear model (Thomas, DECISIONS.md 2026-12-22, for confirmation in the team call). **A also becomes the team's forecast**, replacing card 1 by the adoption rule (validation 17.01 % vs 21.03 %; DECISIONS.md 2026-12-22). On Kaggle card 1 is still better (0.19990 vs 0.21108); likely cause: Kaggle files fitted on the training years only, and A's frozen 2017 level is about 5 % too low for the test year.
 **Commit:** the commit that adds this entry.
 
 ## 2026-12-15: Card 3 Kaggle score worse than card 1, diagnosis (Thomas)
@@ -166,7 +174,7 @@ Copied from the team's Kaggle submissions page on 2026-12-19 (public score, MAPE
 **Verdict:** forecast: **adopted** by the card's rule (4.44 points better on the holiday-related days, at least 0.5 needed; overall 17.19 % not higher than 17.50 %). This concerns the linear model only; card 1 stays the team's forecast (team call). Finding: **accept** (Thomas, 2026-12-13; both reviews: accept).
 **Commit:** the commit that adds this entry.
 
-## 2026-12-13: Card 7 Published inflation
+## 2026-12-13: Card 7 Published inflation (Aqib)
 **Change vs. previous best:** compared Annika's Card 2 calendar log-linear model with the same model plus the latest quarterly German inflation published before each planning day. Calendar inputs and the training-only fit were unchanged.
 **Data / features:** `umsatzdaten_gekuerzt.csv`, `kiwo.csv`, and `data/external/inflation_germany_quarterly.csv`. For a target in month M+1, the planning day was the first day of month M; only inflation rows with `available_from` no later than that planning day were eligible. Training 2013-07-01–2017-07-31 (7,493 rows); validation 2017-08-01–2018-07-31 (1,841 rows).
 **Config / seed(s):** ordinary least squares on log turnover; published inflation as one numeric input; deterministic.
@@ -176,7 +184,7 @@ Copied from the team's Kaggle submissions page on 2026-12-19 (public score, MAPE
 **Verdict:** DROP/INCONCLUSIVE. Card 7 worsened overall MAPE versus Card 2 rather than improving it by at least 0.5 points.
 **Notebook:** `3_Model/published-inflation.ipynb`.
 
-## 2026-12-13: Card 2 Calendar regression (formal run)
+## 2026-12-13: Card 2 Calendar regression, formal run (team, Annika's version)
 **Change vs. previous best:** model: seasonal baseline (card 1) → linear regression (OLS) on log(turnover). Same weekday × group and month × group pattern as card 1, plus one year trend, Schleswig-Holstein holiday flags (open, day before, day after) and Kiel Week × group. Design: Annika's choice, chosen by the team on 2026-12-13 (DECISIONS.md).
 **Data / features:** `umsatzdaten_gekuerzt.csv`, `kiwo.csv`. Training 2013-07-01 – 2017-07-31 (7,493 rows), validation 2017-08-01 – 2018-07-31 (1,841 rows, same IDs as card 1). 109 inputs (each group's January is the reference month). Holidays from fixed dates + Easter, 36 in the training years. Code `bakery/calendar_regression.py`, notebook `3_Model/card2_calendar_regression.ipynb`, predictions `3_Model/predictions/card2_calendar_regression_validation.csv`.
 **Config / seed(s):** none (deterministic, ordinary least squares).
@@ -192,7 +200,7 @@ Copied from the team's Kaggle submissions page on 2026-12-19 (public score, MAPE
 **Verdict:** forecast: **rejected** by the decision rule (bread worse; better in 4 of 5 groups and 3.53 points together). Card 1 stays the forecast (team, 2026-12-13, DECISIONS.md). Finding: open, `/review-results` not run yet; the team decides accept / redo (e.g. a different trend) / drop.
 **Commit:** the commit that adds this entry.
 
-## 2026-12-08: Card 1 (completed) Kaggle prediction file of the seasonal baseline
+## 2026-12-08: Card 1 (completed) Kaggle prediction file of the seasonal baseline (team)
 **Change vs. previous best:** none to the model. Adds the last step of card 1: the Kaggle prediction file.
 **Data / features:** the same baseline table as the card 1 run (training 2013-07-01 – 2017-07-31 only, product group × weekday × month). Test IDs from `data/kaggle/test.csv`: 1,830 IDs, 2018-08-01 – 2019-07-30, 355 days (confectionery 354, seasonal bread 56). Every test ID has a baseline value. Output: `data/kaggle/submission_seasonal_baseline.csv` (`id`, `Umsatz`), gitignored (competition rules, DECISIONS.md 2026-12-06).
 **Config / seed(s):** none (deterministic). Hand recomputation in the check uses 20 IDs drawn with seed 2026.
@@ -205,7 +213,7 @@ Copied from the team's Kaggle submissions page on 2026-12-19 (public score, MAPE
 **Verdict:** forecast: reference (card 1 is the baseline, nothing to adopt or reject). Finding: **accepted** (Annika, 2026-12-13; review found nothing blocking after the fixes). Card 1 complete. Uploading to Kaggle is the team's step; agree who submits (5 submissions per day). When the score arrives, it is added to this log. Whether this baseline score counts as the project's test result or only as a reference on the leaderboard is a team question (CANVAS, open questions).
 **Commit:** the commit that adds this entry.
 
-## 2026-12-06: Card 1 Seasonal baseline, end to end
+## 2026-12-06: Card 1 Seasonal baseline, end to end (team)
 **Change vs. previous best:** first run (reference).
 **Data / features:** `umsatzdaten_gekuerzt.csv`. Training 2013-07-01 – 2017-07-31 (7,493 rows), validation 2017-08-01 – 2018-07-31 (1,841 rows). Baseline = training average per product group × weekday × month (447 combinations; `bakery/baseline.py`). Notebook `2_BaselineModel/seasonal_baseline.ipynb`; predictions in `2_BaselineModel/predictions/seasonal_baseline_validation.csv`.
 **Config / seed(s):** none (deterministic).
