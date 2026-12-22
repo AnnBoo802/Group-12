@@ -51,3 +51,10 @@ Whether a linear card replaces card 1 as the team's forecast is decided in the t
 
 ## Blocked by
 Card 3 (done 2026-12-13).
+
+## Verdicts (2026-12-22)
+Run 2026-12-19: see `experiments/LOG.md` (Card 10 Level fix) for all numbers.
+- **Forecast: rejected** (all three variants) by the rule above: best gain 0.23 points (C), at least 0.5 needed. Unchanged.
+- **Finding: accept** (`/review-results`, two independent reviewers, 2026-12-22). Every number reproduces, no leakage; bootstrap A − card 3 −0.18 points (95 % interval −0.32 to −0.03). Review details in the log entry and DECISIONS.md 2026-12-22.
+- **Kaggle (A):** public score **0.21108** (2026-12-22) vs card 3 0.23969 and card 1 0.19990.
+- **Team choice:** A stays the linear model (DECISIONS.md 2026-12-19 and 2026-12-22; Thomas, for confirmation in the team call). **A is also the team's forecast** from 2026-12-22, replacing card 1 by the adoption rule (validation 17.01 % vs 21.03 %; DECISIONS.md 2026-12-22, for confirmation in the team call).
